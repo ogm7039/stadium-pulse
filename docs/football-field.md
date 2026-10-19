@@ -15,11 +15,11 @@ Implemented in [`stadium_pulse/sports/football/field.py`](../stadium_pulse/sport
 Providers usually report a spot like "KC 35", meaning the 35-yard line in KC's half.
 `yards_from_home_goal(territory, yard_line)` converts that: in the home half the value is
 `yard_line`, and in the away half it is `100 - yard_line`. `spot_label()` goes back the other
-way for the "2&7 BUF 34" text on the matrix.
+way for the "BALL ON BUF 34" text on the screen.
 
 ## 2. Display axis: yards from the left end of the strip
 
-The strip and the screen's mini field both draw left to right. Two orientations
+The LED strip draws left to right (the screen shows no field diagram). Two orientations
 (`lighting.football.orientation`, also changeable in the web UI):
 
 | orientation  | left end zone belongs to | display x                                      | offense moves |

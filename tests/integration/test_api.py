@@ -14,6 +14,7 @@ from stadium_pulse.config import ConfigError, load_config
 from stadium_pulse.core.clock import ManualClock
 from stadium_pulse.models import Sport
 from stadium_pulse.providers.mlb import MlbStatsProvider
+from stadium_pulse.providers.nhl import NhlWebProvider
 from stadium_pulse.services.runtime import Runtime, build_providers
 from tests.conftest import CONFIG_DIR
 
@@ -190,15 +191,17 @@ def test_other_editions_boot(tmp_path: Path, edition: str) -> None:
 
 def test_live_provider_not_faked(tmp_path: Path) -> None:
     path = tmp_path / "live.yaml"
-    path.write_text(yaml.safe_dump({"device": {"edition": "hockey"},
-                                    "sports": [{"sport": "nhl", "provider": "live"}]}))
+    path.write_text(yaml.safe_dump({"device": {"edition": "football"},
+                                    "sports": [{"sport": "nfl", "provider": "live"}]}))
     with pytest.raises(ConfigError, match="not implemented"):
         Runtime(load_config(path, env={}))
 
 
-def test_live_mlb_uses_the_stats_api(tmp_path: Path) -> None:
+def test_live_mlb_and_nhl_use_real_providers(tmp_path: Path) -> None:
     path = tmp_path / "live.yaml"
-    path.write_text(yaml.safe_dump({"device": {"edition": "baseball"},
-                                    "sports": [{"sport": "mlb", "provider": "live"}]}))
+    path.write_text(yaml.safe_dump({"device": {"edition": "hockey"},
+                                    "sports": [{"sport": "nhl", "provider": "live"},
+                                               {"sport": "mlb", "provider": "live"}]}))
     providers = build_providers(load_config(path, env={}), ManualClock())
     assert isinstance(providers[Sport.MLB], MlbStatsProvider)
+    assert isinstance(providers[Sport.NHL], NhlWebProvider)

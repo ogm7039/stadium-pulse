@@ -9,23 +9,15 @@ update instead of the ~780 KB full feed.
 
 from __future__ import annotations
 
-import logging
 from datetime import timedelta
-from typing import Any
 
 import httpx
 
-from stadium_pulse import __version__
 from stadium_pulse.core.clock import Clock
 from stadium_pulse.models import DataSource, Game, Sport
-from stadium_pulse.providers.base import (
-    GameNotFoundError,
-    ProviderDataError,
-    ProviderUnavailableError,
-)
+from stadium_pulse.providers.base import GameNotFoundError
+from stadium_pulse.providers.http import JsonApi
 from stadium_pulse.providers.mlb.parse import parse_feed, parse_schedule
-
-log = logging.getLogger(__name__)
 
 BASE_URL = "https://statsapi.mlb.com/api"
 
@@ -71,11 +63,7 @@ class MlbStatsProvider:
         days_ahead: int = 7,
     ) -> None:
         self._clock = clock
-        self._client = client or httpx.AsyncClient(
-            timeout=timeout,
-            headers={"User-Agent": f"stadium-pulse/{__version__} (personal scoreboard)"},
-        )
-        self._base_url = base_url.rstrip("/")
+        self._api = JsonApi("mlb", base_url, timeout=timeout, client=client)
         self._days_back = days_back
         self._days_ahead = days_ahead
 
@@ -85,35 +73,14 @@ class MlbStatsProvider:
         today = self._clock.now().date()
         start = today - timedelta(days=self._days_back)
         end = today + timedelta(days=self._days_ahead)
-        payload = await self._get("/v1/schedule", schedule_params(start.isoformat(), end.isoformat()))
+        payload = await self._api.get("/v1/schedule", schedule_params(start.isoformat(), end.isoformat()))
         return parse_schedule(payload, self._clock.now())
 
     async def get_game(self, game_id: str) -> Game:
         if not game_id.isdigit():
             raise GameNotFoundError(f"mlb: {game_id!r} is not an MLB game id")
-        payload = await self._get(feed_path(game_id), {"fields": FEED_FIELDS})
+        payload = await self._api.get(feed_path(game_id), {"fields": FEED_FIELDS})
         return parse_feed(payload, self._clock.now())
 
     async def close(self) -> None:
-        await self._client.aclose()
-
-    async def _get(self, path: str, params: dict[str, str]) -> Any:
-        url = self._base_url + path
-        try:
-            response = await self._client.get(url, params=params)
-        except httpx.TimeoutException as exc:
-            raise ProviderUnavailableError(f"mlb: request timed out ({path})") from exc
-        except httpx.HTTPError as exc:
-            raise ProviderUnavailableError(f"mlb: network error ({type(exc).__name__})") from exc
-        status = response.status_code
-        if status == 404:
-            raise GameNotFoundError(f"mlb: not found ({path})")
-        if status == 429 or status >= 500:
-            raise ProviderUnavailableError(f"mlb: HTTP {status} ({path})")
-        if status >= 400:
-            # Our request is wrong (e.g. a bad fields list); retrying won't help.
-            raise ProviderDataError(f"mlb: HTTP {status} ({path})")
-        try:
-            return response.json()
-        except ValueError as exc:
-            raise ProviderDataError(f"mlb: response is not JSON ({path})") from exc
+        await self._api.close()

@@ -1,8 +1,17 @@
 # Sports data providers
 
-> **Status:** **MLB is live** (`provider: live`), see below. NHL and NFL only have the
-> deterministic **mock** providers; `provider: live` for them fails at startup with
-> "not implemented". Their candidate APIs below are still unconfirmed.
+> **Status:** **MLB and NHL are live** (`provider: live`), see below. NFL only has the
+> deterministic **mock** provider; `provider: live` for it fails at startup with
+> "not implemented". Its candidate API below is still unconfirmed.
+
+## Polling and celebrations (owner's rule)
+
+Providers are polled at a fixed interval (`live_interval_seconds`, default 10 s); nothing
+streams, so the shown clock can lag by that much. The lights fire when a polled score goes
+up. A score that goes back down (a goal called back) is shown silently, like the stadium
+horn that plays before review. NHL (and NFL, when added) are therefore **score only**
+(`scoring_plays=None`). MLB keeps its play list because it is the only way to recognize a
+home run.
 
 ## Interface
 
@@ -70,11 +79,43 @@ Not verified yet: behaviour over a whole live game (update latency, rate limits)
 Rain delays, suspensions and extra innings have only been checked against the status
 list, not real feeds.
 
+## NHL: NHL web API (live)
+
+Code: [`providers/nhl/`](../stadium_pulse/providers/nhl/). Unofficial and undocumented (it
+backs nhl.com), no key needed, and it can change without notice.
+
+| Call | Endpoint | Size |
+|------|----------|------|
+| `list_games` | `/v1/schedule/{yesterday}`: seven days of games from that date | ~90 KB, every `schedule_refresh_seconds` |
+| `get_game` | `/v1/gamecenter/{id}/landing` | ~10–20 KB, every `live_interval_seconds` |
+
+`/play-by-play` has everything but is ~135 KB with no field filter, so it is not polled.
+
+Verified against real responses (Oct 2026, `tests/fixtures/nhl/`):
+
+- **Status:** `gameState` FUT → scheduled, PRE → pregame, LIVE/CRIT → in progress (or
+  `break` when `clock.inIntermission`), OFF/FINAL → final. `gameScheduleState` PPD/SUSP →
+  postponed and CNCL → cancelled take precedence.
+- **Periods:** `periodDescriptor` gives `number` and `periodType` (REG/OT/SO), labelled
+  "1st".."3rd", "OT" (playoff "2OT"...), and "SO". Finals read "Final/OT", "Final/SO".
+- **Shootouts:** the winner's final score already includes the shootout goal, so the
+  winning side gets one goal celebration when the game goes final.
+- **Strength:** `situationCode` is 4 digits: away goalie in net, away skaters, home
+  skaters, home goalie in net. Checked on finished games' play-by-play against goals the
+  API marks "pp" ("1451" = home power play), a pulled goalie ("0651") and a delayed
+  penalty ("1560").
+- **Names/colours:** full name = `placeName` + `commonName`. There are no colours in the
+  API; `providers/nhl/teams.py` maps all 32 team ids (Utah Mammoth = 68).
+
+Not verified yet: the **live** landing. That covers where `situation` appears and
+whether it is present at even strength, what `clock.timeRemaining` holds during
+intermissions, and update latency. Until then the parser leaves strength unknown when
+`situation` is missing and hides the clock during intermissions.
+
 ## Candidates to evaluate (next)
 
 | Sport | Candidate | Expected to provide | Concerns |
 |-------|-----------|---------------------|----------|
-| NHL | NHL web API (`api-web.nhle.com`) | scores, period, clock, goals with IDs, strength situation | undocumented, can change without notice |
 | NFL | ESPN site API (scoreboard / summary) | possession, down and distance, yard line, scoring plays | unofficial; no free official NFL feed is known |
 
 Each of these needs checking for: real field availability during a live game, update

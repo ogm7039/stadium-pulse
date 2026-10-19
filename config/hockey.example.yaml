@@ -9,7 +9,7 @@ device:
 # Remove them to keep the device single-sport.
 sports:
   - sport: nhl
-    provider: mock
+    provider: mock   # or live: real games from the NHL web API
     favorite_teams: [BOS]
   - sport: nfl
     provider: mock

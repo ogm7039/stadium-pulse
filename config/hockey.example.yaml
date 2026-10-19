@@ -1,0 +1,43 @@
+# Hockey edition: 64x32 matrix + two goal lamps (one per team).
+device:
+  name: Hockey Scoreboard
+  edition: hockey
+  timezone: America/New_York
+
+# First entry matching the edition is the primary sport. Additional sports are
+# shown when nothing is happening in the primary sport (e.g. off-season).
+# Remove them to keep the device single-sport.
+sports:
+  - sport: nhl
+    provider: mock
+    favorite_teams: [BOS]
+  - sport: nfl
+    provider: mock
+    favorite_teams: [NE]
+  - sport: mlb
+    provider: mock
+    favorite_teams: [BOS]
+
+display:
+  backend: simulator
+  brightness: 80
+  fps: 10
+
+lighting:
+  backend: simulator
+  hockey:
+    goal_light_seconds: 12
+
+polling:
+  live_interval_seconds: 10
+  stale_after_seconds: 60
+
+simulation:
+  autoplay: false
+  autoplay_interval_seconds: 4
+
+web:
+  host: 0.0.0.0
+  port: 8080
+
+state_dir: var/hockey

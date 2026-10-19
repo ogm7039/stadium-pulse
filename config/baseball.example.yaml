@@ -1,0 +1,26 @@
+# Baseball edition: 64x32 matrix + one lamp per base + a home-run strip.
+device:
+  name: Baseball Scoreboard
+  edition: baseball
+  timezone: America/New_York
+
+sports:
+  - sport: mlb
+    provider: mock
+    favorite_teams: [BOS]
+  - sport: nfl
+    provider: mock
+    favorite_teams: [NE]
+
+display:
+  backend: simulator
+
+lighting:
+  backend: simulator
+  baseball:
+    home_run_strip_leds: 30
+
+web:
+  port: 8080
+
+state_dir: var/baseball

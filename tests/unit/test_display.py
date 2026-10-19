@@ -330,6 +330,7 @@ def test_rows_fill_the_height_and_logos_sit_on_the_team_colour() -> None:
     assert asked == [("NAV", True), ("GLD", False)]  # dark-background logo on navy
     assert image.getpixel((300, 1)) == (12, 35, 64)  # away colour reaches the top edge
     assert image.getpixel((300, 318)) == (255, 184, 28)  # home colour reaches the bottom
-    # Away row: logo box x 42..162, y 20..140 (no white tile behind it).
-    assert image.getpixel((102, 80)) == (255, 0, 0)  # opaque part of the logo
-    assert image.getpixel((46, 24)) == (12, 35, 64)  # transparent part shows the row colour
+    assert image.getpixel((0, 80)) == (12, 35, 64)  # and the left edge
+    # Away row: logo box x 28..148, y 20..140 (no white tile behind it).
+    assert image.getpixel((88, 80)) == (255, 0, 0)  # opaque part of the logo
+    assert image.getpixel((32, 24)) == (12, 35, 64)  # transparent part shows the row colour

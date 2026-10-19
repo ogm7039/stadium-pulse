@@ -40,8 +40,8 @@ from stadium_pulse.models import Side, Sport, Team
 
 SUPERSAMPLE = 2
 
-# Team rows (left): each takes half the screen height.
-ROW_X, ROW_W = 24, 548
+# Team rows (left): each takes half the screen height and starts at the left edge.
+ROW_X, ROW_W = 0, 572
 ROW_TOP, ROW_H, ROW_GAP = 0, HEIGHT // 2, 0
 LOGO_SIZE = 120
 # Sport panel (right).
@@ -71,11 +71,11 @@ def render_board(board: Board, logos: LogoLookup | None = None) -> Image.Image:
 def _team_row(canvas: _Canvas, row: TeamRow, top: int, logos: LogoLookup | None) -> None:
     canvas.rect(ROW_X, top, ROW_X + ROW_W, top + ROW_H, row.fill)
     mid = top + ROW_H // 2
-    x = ROW_X + 30
+    x = ROW_X + 40
     logo = logos(row.sport, row.team, row.text == WHITE) if logos else None
     if logo is not None:
-        canvas.paste(logo, ROW_X + 18, top + (ROW_H - LOGO_SIZE) // 2, LOGO_SIZE)
-        x = ROW_X + 18 + LOGO_SIZE + 24
+        canvas.paste(logo, ROW_X + 28, top + (ROW_H - LOGO_SIZE) // 2, LOGO_SIZE)
+        x = ROW_X + 28 + LOGO_SIZE + 24
     canvas.text((x, mid), row.team.abbreviation, 84, row.text, anchor="lm")
     canvas.text((ROW_X + ROW_W - 32, mid), row.score, 104, row.text, "bold", anchor="rm")
 

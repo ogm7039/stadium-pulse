@@ -1,0 +1,251 @@
+"""Composition root: builds and runs every component for one device."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import logging
+import time
+from collections.abc import Mapping
+from datetime import timedelta, tzinfo
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from stadium_pulse import __version__
+from stadium_pulse.config import AppConfig, ConfigError, Edition
+from stadium_pulse.core.clock import Clock, SystemClock
+from stadium_pulse.core.event_bus import EventBus
+from stadium_pulse.core.events import Event
+from stadium_pulse.core.game_selection import Selection
+from stadium_pulse.core.orchestrator import GameService, GameView
+from stadium_pulse.core.persistence import JsonStore
+from stadium_pulse.display.base import DisplayController, DisplaySink
+from stadium_pulse.display.browser_simulator import SimulatorSink
+from stadium_pulse.display.layouts.common import RenderSettings
+from stadium_pulse.lighting.base import LightingController, LightingDirector, LightingFrame, LightingOutput
+from stadium_pulse.lighting.baseball import BaseballLighting
+from stadium_pulse.lighting.football import FootballLighting
+from stadium_pulse.lighting.hockey import HockeyLighting
+from stadium_pulse.lighting.outputs import (
+    GpioLightingOutput,
+    SerialLightingOutput,
+    SimulatedLightingOutput,
+)
+from stadium_pulse.models import Sport
+from stadium_pulse.providers.base import GameProvider
+from stadium_pulse.providers.mock import default_mock_provider
+from stadium_pulse.services.hub import Hub
+from stadium_pulse.services.settings import SettingsService
+from stadium_pulse.services.simulation import SimulationService
+from stadium_pulse.sports.registry import default_rules
+
+log = logging.getLogger(__name__)
+
+
+def build_providers(config: AppConfig, clock: Clock) -> dict[Sport, GameProvider]:
+    providers: dict[Sport, GameProvider] = {}
+    for sport_cfg in config.sports:
+        if sport_cfg.provider == "mock":
+            providers[sport_cfg.sport] = default_mock_provider(sport_cfg.sport, clock)
+        else:
+            raise ConfigError(
+                f"live provider for {sport_cfg.sport} is not implemented yet; use provider: mock"
+            )
+    return providers
+
+
+def build_display_sink(config: AppConfig) -> DisplaySink:
+    if config.display.backend == "simulator":
+        return SimulatorSink()
+    from stadium_pulse.display.rgb_matrix import RgbMatrixSink  # hardware import stays lazy
+
+    return RgbMatrixSink()
+
+
+def build_lighting_output(config: AppConfig) -> LightingOutput:
+    backend = config.lighting.backend
+    if backend == "simulator":
+        return SimulatedLightingOutput()
+    return GpioLightingOutput() if backend == "gpio" else SerialLightingOutput()
+
+
+class Runtime:
+    def __init__(
+        self,
+        config: AppConfig,
+        clock: Clock | None = None,
+        providers: Mapping[Sport, GameProvider] | None = None,
+    ) -> None:
+        self.config = config
+        self.clock = clock or SystemClock()
+        self.started_monotonic = time.monotonic()
+        state_dir = config.state_dir
+        self.settings = SettingsService(config, state_dir / "settings.json")
+        self._selection_store = JsonStore(state_dir / "selection.json", Selection)
+        self.providers = dict(providers) if providers is not None else build_providers(config, self.clock)
+        self.bus = EventBus()
+        self.hub = Hub()
+
+        self.games = GameService(
+            providers=self.providers,
+            sport_order=config.sport_order,
+            rules=default_rules(),
+            bus=self.bus,
+            clock=self.clock,
+            polling=config.polling,
+            selection=self._selection_store.load(Selection()),
+            favorites=lambda: self.settings.current.favorite_teams,
+            final_hold=timedelta(minutes=config.selection.final_hold_minutes),
+        )
+        self.tz: tzinfo | None = ZoneInfo(config.device.timezone) if config.device.timezone else None
+
+        self.display_sink = build_display_sink(config)
+        self.display = DisplayController(
+            self.display_sink,
+            self.clock,
+            settings=self._render_settings,
+            brightness=lambda: self.settings.current.brightness,
+            celebration_seconds=lambda: self.settings.current.celebration_seconds,
+        )
+        self.lighting = LightingController(self._build_director(), build_lighting_output(config),
+                                           self.clock)
+        self.simulation = SimulationService(
+            self.providers,
+            on_change=lambda: self.games.wake(refresh_catalog=True),
+            autoplay=config.simulation.autoplay,
+            interval=config.simulation.autoplay_interval_seconds,
+        )
+
+        self.games.add_listener(self._on_view)
+        self.bus.subscribe(self._on_event)
+        if isinstance(self.display_sink, SimulatorSink):
+            self.display_sink.add_listener(self.hub.publish)
+        if isinstance(self.lighting.output, SimulatedLightingOutput):
+            self.lighting.output.add_listener(self._publish_lighting)
+        self._tasks: list[asyncio.Task[None]] = []
+
+    # -- lifecycle --------------------------------------------------------
+    async def start(self) -> None:
+        log.info("starting %s v%s (%s edition, display=%s, lighting=%s)",
+                 self.config.device.name, __version__, self.config.device.edition,
+                 self.display_sink.name, self.lighting.output.name)
+        self._tasks = [
+            asyncio.create_task(self.games.run(), name="game-service"),
+            asyncio.create_task(self._output_loop(), name="output-loop"),
+        ]
+        if self.simulation.enabled:
+            self._tasks.append(asyncio.create_task(self.simulation.run_autoplay(), name="autoplay"))
+
+    async def stop(self) -> None:
+        log.info("shutting down")
+        for task in self._tasks:
+            task.cancel()
+        for task in self._tasks:
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+        self._tasks = []
+        await self.display.clear()
+        await self.lighting.all_off()
+        for provider in self.providers.values():
+            with contextlib.suppress(Exception):
+                await provider.close()
+        await self.display_sink.close()
+        await self.lighting.output.close()
+
+    def task_health(self) -> dict[str, str]:
+        out = {}
+        for task in self._tasks:
+            if not task.done():
+                out[task.get_name()] = "running"
+            elif task.cancelled():
+                out[task.get_name()] = "cancelled"
+            else:
+                out[task.get_name()] = f"crashed: {task.exception()!r}"
+        return out
+
+    # -- actions ------------------------------------------------------------
+    def select(self, selection: Selection) -> None:
+        self._selection_store.save(selection)
+        self.games.set_selection(selection)
+
+    def publish_state(self) -> None:
+        self.hub.publish({"type": "state", "data": self.state()})
+
+    # -- state for the UI -------------------------------------------------
+    def state(self) -> dict[str, Any]:
+        view = self.games.view()
+        catalog = self.games.catalog()
+        health = self.games.catalog_health()
+        return {
+            "device": {
+                "name": self.config.device.name,
+                "edition": self.config.device.edition,
+                "primary_sport": self.config.primary_sport,
+                "sports": self.config.sport_order,
+                "version": __version__,
+            },
+            "selection": self.games.selection.model_dump(mode="json"),
+            "view": view.model_dump(mode="json"),
+            "catalog": {
+                sport: {
+                    "health": health[sport].model_dump(mode="json"),
+                    "games": [g.model_dump(mode="json", include={
+                        "id", "sport", "home", "away", "home_score", "away_score", "status",
+                        "status_detail", "scheduled_start", "source"}) for g in games],
+                }
+                for sport, games in catalog.items()
+            },
+            "lighting": {
+                "edition": self.config.device.edition,
+                "active_sport": self.config.primary_sport,
+                "channels": [c.__dict__ for c in self.lighting.director.channels],
+                "effects": self.lighting.director.effects(),
+                "frame": self.lighting.latest.to_json(),
+                "error": self.lighting.last_error,
+            },
+            "display": {"backend": self.display_sink.name, "error": self.display.last_error},
+            "events": [e.model_dump(mode="json") for e in reversed(self.bus.recent())][:25],
+            "simulation": self.simulation.status(),
+            "settings": self.settings.current.model_dump(mode="json"),
+            "auth_required": self.config.admin_token is not None,
+        }
+
+    # -- internals --------------------------------------------------------
+    def _build_director(self) -> LightingDirector:
+        edition, lighting = self.config.device.edition, self.config.lighting
+        if edition is Edition.HOCKEY:
+            return HockeyLighting(self.clock, lambda: self.settings.current.goal_light_seconds)
+        if edition is Edition.FOOTBALL:
+            return FootballLighting(self.clock, lighting.football, lighting.hold_unknown_seconds,
+                                    lambda: self.settings.current.football_orientation)
+        return BaseballLighting(self.clock, lighting.baseball, lighting.hold_unknown_seconds)
+
+    def _render_settings(self) -> RenderSettings:
+        tz = self.tz or self.clock.now().astimezone().tzinfo
+        assert tz is not None
+        return RenderSettings(tz=tz, football_orientation=self.settings.current.football_orientation)
+
+    def _on_view(self, view: GameView) -> None:
+        self.display.set_view(view)
+        self.lighting.director.on_view(view)
+        self.publish_state()
+
+    def _on_event(self, event: Event) -> None:
+        self.display.on_event(event)
+        self.lighting.director.on_event(event)
+        self.hub.publish({"type": "event", "data": event.model_dump(mode="json")})
+
+    def _publish_lighting(self, frame: LightingFrame) -> None:
+        self.hub.publish({"type": "lighting", "data": frame.to_json()})
+
+    async def _output_loop(self) -> None:
+        period = 1 / self.config.display.fps
+        while True:
+            try:
+                await self.display.tick()
+                await self.lighting.tick()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.exception("output loop error")
+            await asyncio.sleep(period)

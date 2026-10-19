@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stadium Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1 id="device-name">Stadium Pulse</h1>
+        <p id="device-meta" class="muted">connecting…</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span id="badge-source" class="badge">—</span>
+      <span id="badge-fresh" class="badge">—</span>
+      <span id="badge-conn" class="badge badge-off" title="Live connection">offline</span>
+    </div>
+  </header>
+
+  <form id="token-form" class="token-form" hidden>
+    <label for="token-input">This device requires an admin token to make changes.</label>
+    <div class="row">
+      <input id="token-input" type="password" autocomplete="current-password" placeholder="Admin token">
+      <button type="submit">Save token</button>
+    </div>
+  </form>
+
+  <main class="grid">
+    <section class="card card-display">
+      <h2>Display <span class="muted small">64 × 32 matrix</span></h2>
+      <div class="matrix-frame"><canvas id="matrix" width="640" height="320" aria-label="Simulated LED matrix"></canvas></div>
+      <p id="now-showing" class="now-showing muted">Waiting for data…</p>
+      <p id="data-error" class="error" hidden></p>
+    </section>
+
+    <section class="card card-lights">
+      <h2>Lights <span id="lights-edition" class="muted small"></span></h2>
+      <div id="lights" class="lights"></div>
+      <div id="effects" class="button-row"></div>
+      <p id="lights-error" class="error" hidden></p>
+    </section>
+
+    <section class="card card-games">
+      <div class="card-head">
+        <h2>Games</h2>
+        <label class="switch"><input id="auto-mode" type="checkbox"> <span>Auto</span></label>
+      </div>
+      <p class="muted small" id="selection-note"></p>
+      <div id="games"></div>
+    </section>
+
+    <section class="card card-sim" id="sim-card" hidden>
+      <h2>Simulation</h2>
+      <p id="sim-step" class="muted">—</p>
+      <div class="button-row">
+        <button id="sim-advance" type="button">Next step ▶</button>
+        <button id="sim-reset" type="button" class="secondary">Restart game</button>
+      </div>
+      <div class="row wrap">
+        <label class="switch"><input id="sim-autoplay" type="checkbox"> <span>Autoplay</span></label>
+        <label class="inline">every <input id="sim-interval" type="number" min="0.5" max="600" step="0.5"> s</label>
+      </div>
+      <div id="sim-outages" class="row wrap"></div>
+    </section>
+
+    <section class="card card-state">
+      <h2>Game state</h2>
+      <dl id="state-table" class="kv"></dl>
+    </section>
+
+    <section class="card card-events">
+      <h2>Events</h2>
+      <ol id="events" class="events"></ol>
+    </section>
+
+    <section class="card card-settings">
+      <h2>Settings</h2>
+      <form id="settings-form" class="settings">
+        <div id="fav-fields"></div>
+        <label>Brightness <output id="brightness-out"></output>
+          <input id="brightness" name="brightness" type="range" min="5" max="100">
+        </label>
+        <label>Football strip direction
+          <select id="football-orientation" name="football_orientation">
+            <option value="possession">Offense always attacks left → right</option>
+            <option value="fixed">Fixed: home team defends left end zone</option>
+          </select>
+        </label>
+        <div class="row wrap">
+          <label>Goal light (s) <input id="goal-light" type="number" min="1" max="120" step="1"></label>
+          <label>Celebration (s) <input id="celebration" type="number" min="1" max="60" step="1"></label>
+        </div>
+        <div class="button-row">
+          <button type="submit">Save settings</button>
+          <button id="settings-reset" type="button" class="secondary">Restore defaults</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

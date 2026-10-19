@@ -1,0 +1,1175 @@
+{
+ "gamePk": 849817,
+ "gameData": {
+  "datetime": {
+   "dateTime": "2026-10-18T21:08:00Z"
+  },
+  "status": {
+   "abstractGameState": "Final",
+   "codedGameState": "F",
+   "detailedState": "Final",
+   "statusCode": "F"
+  },
+  "teams": {
+   "away": {
+    "id": 139,
+    "name": "Tampa Bay Rays",
+    "abbreviation": "TB"
+   },
+   "home": {
+    "id": 114,
+    "name": "Cleveland Guardians",
+    "abbreviation": "CLE"
+   }
+  }
+ },
+ "liveData": {
+  "plays": {
+   "allPlays": [
+    {
+     "result": {
+      "eventType": "double",
+      "description": "Yandy Díaz doubles (4) on a sharp line drive to center fielder Petey Halpin.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 0,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 0
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jonathan Aranda flies out to center fielder Petey Halpin.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 1,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 1
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Ryan Vilade walks.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 2,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 2
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Junior Caminero strikes out swinging.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 3,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 3
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Chandler Simpson singles on a ground ball to shortstop Brayan Rocchio. Yandy Díaz to 3rd. Ryan Vilade to 2nd.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 4,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 4
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Patrick Bailey challenged (pitch result), call on the field was confirmed: Jonny DeLuca walks. Yandy Díaz scores. Ryan Vilade to 3rd. Chandler Simpson to 2nd.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 5,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 5
+    },
+    {
+     "result": {
+      "eventType": "force_out",
+      "description": "Liam Hicks grounds into a force out, fielded by shortstop Brayan Rocchio. Jonny DeLuca out at 2nd.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 6,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 6
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Steven Kwan flies out to left fielder Chandler Simpson in foul territory.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 7,
+      "isTopInning": false,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 7
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "José Ramírez grounds out to first baseman Jonathan Aranda.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 8,
+      "isTopInning": false,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 8
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Chase DeLauter singles on a ground ball to center fielder Jonny DeLuca.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 9,
+      "isTopInning": false,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 9
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Jo Adell strikes out swinging.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 10,
+      "isTopInning": false,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 10
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Ben Williamson singles on a sharp ground ball to right fielder Chase DeLauter.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 11,
+      "isTopInning": true,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 11
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Taylor Walls pops out to first baseman Nathaniel Lowe in foul territory.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 12,
+      "isTopInning": true,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 12
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Yandy Díaz singles on a ground ball to right fielder Chase DeLauter. Ben Williamson to 2nd.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 13,
+      "isTopInning": true,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 13
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Jonathan Aranda singles on a ground ball to left fielder Steven Kwan. Ben Williamson scores. Yandy Díaz to 2nd.",
+      "awayScore": 2,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 14,
+      "isTopInning": true,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 14
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Ryan Vilade strikes out swinging.",
+      "awayScore": 2,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 15,
+      "isTopInning": true,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 15
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Junior Caminero strikes out swinging.",
+      "awayScore": 2,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 16,
+      "isTopInning": true,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 16
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Nathaniel Lowe strikes out swinging.",
+      "awayScore": 2,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 17,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 17
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Travis Bazzana strikes out swinging.",
+      "awayScore": 2,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 18,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 18
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Patrick Bailey grounds out, first baseman Jonathan Aranda to pitcher Drew Rasmussen.",
+      "awayScore": 2,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 19,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 19
+    },
+    {
+     "result": {
+      "eventType": "double",
+      "description": "Chandler Simpson doubles (1) on a line drive to right fielder Chase DeLauter.",
+      "awayScore": 2,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 20,
+      "isTopInning": true,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 20
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jonny DeLuca grounds out, third baseman José Ramírez to first baseman Nathaniel Lowe.",
+      "awayScore": 2,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 21,
+      "isTopInning": true,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 21
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Liam Hicks singles on a fly ball to center fielder Petey Halpin. Chandler Simpson scores.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 22,
+      "isTopInning": true,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 22
+    },
+    {
+     "result": {
+      "eventType": "grounded_into_double_play",
+      "description": "Ben Williamson grounds into a double play, third baseman José Ramírez to second baseman Travis Bazzana to first baseman Nathaniel Lowe. Liam Hicks out at 2nd. Ben Williamson out at 1st.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 23,
+      "isTopInning": true,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 23
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Petey Halpin strikes out swinging.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 24,
+      "isTopInning": false,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 24
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Brayan Rocchio grounds out, second baseman Ben Williamson to first baseman Jonathan Aranda.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 25,
+      "isTopInning": false,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 25
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Steven Kwan grounds out, shortstop Taylor Walls to first baseman Jonathan Aranda.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 26,
+      "isTopInning": false,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 26
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Taylor Walls singles on a bunt ground ball to first baseman Nathaniel Lowe.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 27,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 27
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Yandy Díaz pops out to first baseman Nathaniel Lowe in foul territory.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 28,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 28
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Jonathan Aranda singles on a sharp line drive to left fielder Steven Kwan. Taylor Walls out at home on the throw, left fielder Steven Kwan to catcher Patrick Bailey. Jonathan Aranda to 2nd.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 29,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 29
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Victor Mesa Jr. flies out to left fielder Steven Kwan.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 30,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 30
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "José Ramírez grounds out, second baseman Ben Williamson to first baseman Jonathan Aranda.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 31,
+      "isTopInning": false,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 31
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Chase DeLauter grounds out, second baseman Ben Williamson to first baseman Jonathan Aranda.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 32,
+      "isTopInning": false,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 32
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Jo Adell challenged (pitch result), call on the field was overturned: Jo Adell walks.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 33,
+      "isTopInning": false,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 33
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Nathaniel Lowe strikes out on a foul tip.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 34,
+      "isTopInning": false,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 34
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Junior Caminero grounds out, shortstop Brayan Rocchio to first baseman Nathaniel Lowe.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 35,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 35
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Chandler Simpson pops out to shortstop Brayan Rocchio.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 36,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 36
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Jonny DeLuca strikes out swinging.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 37,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 37
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Travis Bazzana strikes out swinging.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 38,
+      "isTopInning": false,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 38
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Patrick Bailey grounds out, pitcher Drew Rasmussen to first baseman Jonathan Aranda.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 39,
+      "isTopInning": false,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 39
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Petey Halpin grounds out, shortstop Taylor Walls to first baseman Jonathan Aranda.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 40,
+      "isTopInning": false,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 40
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Liam Hicks singles on a ground ball to center fielder Petey Halpin.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 41,
+      "isTopInning": true,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 41
+    },
+    {
+     "result": {
+      "eventType": "grounded_into_double_play",
+      "description": "Ben Williamson grounds into a double play, second baseman Travis Bazzana to first baseman Nathaniel Lowe. Liam Hicks out at 2nd. Ben Williamson out at 1st.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 42,
+      "isTopInning": true,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 42
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Taylor Walls strikes out swinging.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 43,
+      "isTopInning": true,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 43
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Brayan Rocchio lines out to left fielder Chandler Simpson.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 44,
+      "isTopInning": false,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 44
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Steven Kwan singles on a line drive to center fielder Jonny DeLuca.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 45,
+      "isTopInning": false,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 45
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "José Ramírez singles on a line drive to right fielder Victor Mesa Jr. Steven Kwan to 3rd.",
+      "awayScore": 3,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 46,
+      "isTopInning": false,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 46
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Chase DeLauter grounds out to first baseman Jonathan Aranda. Steven Kwan scores. José Ramírez to 2nd.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 47,
+      "isTopInning": false,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 47
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jo Adell pops out to second baseman Ben Williamson.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 48,
+      "isTopInning": false,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 48
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Yandy Díaz flies out to left fielder Steven Kwan.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 49,
+      "isTopInning": true,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 49
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jonathan Aranda flies out to center fielder Petey Halpin.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 50,
+      "isTopInning": true,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 50
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Victor Mesa Jr. grounds out, first baseman Nathaniel Lowe to pitcher Hunter Gaddis.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 51,
+      "isTopInning": true,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 51
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Nathaniel Lowe singles on a line drive to left fielder Chandler Simpson.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 52,
+      "isTopInning": false,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 52
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Travis Bazzana pops out to third baseman Junior Caminero in foul territory.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 53,
+      "isTopInning": false,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 53
+    },
+    {
+     "result": {
+      "eventType": "grounded_into_double_play",
+      "description": "Patrick Bailey grounds into a double play, second baseman Ben Williamson to shortstop Taylor Walls to first baseman Jonathan Aranda. Nathaniel Lowe out at 2nd. Patrick Bailey out at 1st.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 54,
+      "isTopInning": false,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 54
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Junior Caminero singles on a fly ball to left fielder Steven Kwan.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 55,
+      "isTopInning": true,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 55
+    },
+    {
+     "result": {
+      "eventType": "sac_bunt",
+      "description": "Chandler Simpson out on a sacrifice bunt, third baseman José Ramírez to first baseman Nathaniel Lowe. Jorge Mateo to 2nd.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 56,
+      "isTopInning": true,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 56
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jonny DeLuca flies out to right fielder Chase DeLauter. Jorge Mateo to 3rd.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 57,
+      "isTopInning": true,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 57
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Liam Hicks walks.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 58,
+      "isTopInning": true,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 58
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Ben Williamson flies out to left fielder Steven Kwan.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 59,
+      "isTopInning": true,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 59
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Angel Martínez flies out to right fielder Victor Mesa Jr.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 60,
+      "isTopInning": false,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 60
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Brayan Rocchio grounds out, shortstop Taylor Walls to first baseman Jonathan Aranda.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 61,
+      "isTopInning": false,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 61
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Steven Kwan singles on a line drive to center fielder Jonny DeLuca.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 62,
+      "isTopInning": false,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 62
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "José Ramírez strikes out swinging.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 63,
+      "isTopInning": false,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 63
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Taylor Walls strikes out swinging.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 64,
+      "isTopInning": true,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 64
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Yandy Díaz singles on a line drive to left fielder Angel Martínez.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 65,
+      "isTopInning": true,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 65
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jonathan Aranda flies out to left fielder Angel Martínez.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 66,
+      "isTopInning": true,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 66
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Victor Mesa Jr. flies out sharply to center fielder Steven Kwan.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 67,
+      "isTopInning": true,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 67
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Chase DeLauter walks.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 68,
+      "isTopInning": false,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 68
+    },
+    {
+     "result": {
+      "eventType": "force_out",
+      "description": "Jo Adell grounds into a force out, shortstop Taylor Walls to second baseman Richie Palacios. Chase DeLauter out at 2nd. Jo Adell to 1st.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 69,
+      "isTopInning": false,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 69
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Nathaniel Lowe pops out to first baseman Jonathan Aranda in foul territory.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 70,
+      "isTopInning": false,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 70
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Travis Bazzana grounds out, second baseman Richie Palacios to first baseman Jonathan Aranda.",
+      "awayScore": 3,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 71,
+      "isTopInning": false,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 71
+    }
+   ],
+   "scoringPlays": [
+    5,
+    14,
+    22,
+    47
+   ]
+  },
+  "linescore": {
+   "currentInning": 9,
+   "inningState": "Bottom",
+   "inningHalf": "Bottom",
+   "isTopInning": false,
+   "teams": {
+    "home": {
+     "runs": 1
+    },
+    "away": {
+     "runs": 3
+    }
+   },
+   "defense": {
+    "pitcher": {
+     "id": 641329,
+     "fullName": "Bryan Baker"
+    },
+    "first": {
+     "id": 666018,
+     "fullName": "Jonathan Aranda"
+    },
+    "second": {
+     "id": 680700,
+     "fullName": "Richie Palacios"
+    },
+    "third": {
+     "id": 810938,
+     "fullName": "Ben Williamson"
+    },
+    "batter": {
+     "id": 680700,
+     "fullName": "Richie Palacios"
+    },
+    "team": {
+     "id": 139,
+     "name": "Tampa Bay Rays"
+    }
+   },
+   "offense": {
+    "batter": {
+     "id": 683953,
+     "fullName": "Travis Bazzana"
+    },
+    "pitcher": {
+     "id": 671922,
+     "fullName": "Cade Smith"
+    },
+    "team": {
+     "id": 114,
+     "name": "Cleveland Guardians"
+    }
+   },
+   "balls": 0,
+   "strikes": 2,
+   "outs": 3
+  }
+ }
+}

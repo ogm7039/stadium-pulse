@@ -1,0 +1,1193 @@
+{
+ "gamePk": 849810,
+ "gameData": {
+  "datetime": {
+   "dateTime": "2026-10-16T00:00:00Z"
+  },
+  "status": {
+   "abstractGameState": "Final",
+   "codedGameState": "F",
+   "detailedState": "Final",
+   "statusCode": "F"
+  },
+  "teams": {
+   "away": {
+    "id": 158,
+    "name": "Milwaukee Brewers",
+    "abbreviation": "MIL"
+   },
+   "home": {
+    "id": 119,
+    "name": "Los Angeles Dodgers",
+    "abbreviation": "LAD"
+   }
+  }
+ },
+ "liveData": {
+  "plays": {
+   "allPlays": [
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jackson Chourio grounds out sharply, third baseman Enrique Hernández to shortstop Mookie Betts to first baseman Freddie Freeman.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 0,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 0
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Brice Turang strikes out swinging.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 1,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 1
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "William Contreras called out on strikes.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 2,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 2
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Shohei Ohtani strikes out swinging.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 3,
+      "isTopInning": false,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 3
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Mookie Betts walks.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 4,
+      "isTopInning": false,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 4
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Freddie Freeman walks. Mookie Betts to 2nd.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 5,
+      "isTopInning": false,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 5
+    },
+    {
+     "result": {
+      "eventType": "grounded_into_double_play",
+      "description": "Will Smith grounds into a double play, shortstop Cooper Pratt to second baseman Brice Turang to first baseman Jake Bauers. Freddie Freeman out at 2nd. Will Smith out at 1st.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 6,
+      "isTopInning": false,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 6
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Jake Bauers called out on strikes.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 7,
+      "isTopInning": true,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 7
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Christian Yelich strikes out swinging.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 8,
+      "isTopInning": true,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 8
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Garrett Mitchell grounds out sharply, second baseman Miguel Rojas to first baseman Freddie Freeman.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 9,
+      "isTopInning": true,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 9
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Kyle Tucker singles on a sharp ground ball to left fielder Jackson Chourio.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 10,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 10
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Teoscar Hernández singles on a sharp ground ball to center fielder Garrett Mitchell. Kyle Tucker to 3rd.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 11,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 11
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Max Muncy strikes out swinging.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 12,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 12
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Andy Pages singles on a ground ball to center fielder Garrett Mitchell. Kyle Tucker scores. Teoscar Hernández to 2nd.",
+      "awayScore": 0,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 13,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 13
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Enrique Hernández lines out to center fielder Garrett Mitchell.",
+      "awayScore": 0,
+      "homeScore": 1
+     },
+     "about": {
+      "atBatIndex": 14,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 14
+    },
+    {
+     "result": {
+      "eventType": "home_run",
+      "description": "Shohei Ohtani homers (1) on a fly ball to right center field. Teoscar Hernández scores. Andy Pages scores.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 15,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 15
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Mookie Betts flies out to right fielder Sal Frelick.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 16,
+      "isTopInning": false,
+      "inning": 2,
+      "isComplete": true
+     },
+     "atBatIndex": 16
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Cooper Pratt called out on strikes.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 17,
+      "isTopInning": true,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 17
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Sal Frelick called out on strikes.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 18,
+      "isTopInning": true,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 18
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "David Hamilton bunt grounds out, third baseman Max Muncy to first baseman Freddie Freeman.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 19,
+      "isTopInning": true,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 19
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Freddie Freeman lines out to left fielder Jackson Chourio.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 20,
+      "isTopInning": false,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 20
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Will Smith flies out to left fielder Jackson Chourio.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 21,
+      "isTopInning": false,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 21
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Kyle Tucker grounds out, second baseman Brice Turang to first baseman Jake Bauers.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 22,
+      "isTopInning": false,
+      "inning": 3,
+      "isComplete": true
+     },
+     "atBatIndex": 22
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jackson Chourio pops out to first baseman Freddie Freeman in foul territory.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 23,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 23
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Brice Turang walks.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 24,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 24
+    },
+    {
+     "result": {
+      "eventType": "double",
+      "description": "William Contreras hits a ground-rule double (1) on a line drive to left field. Brice Turang to 3rd.",
+      "awayScore": 0,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 25,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 25
+    },
+    {
+     "result": {
+      "eventType": "double",
+      "description": "Jake Bauers hits a ground-rule double (1) on a line drive to right field. Brice Turang scores. William Contreras scores.",
+      "awayScore": 2,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 26,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 26
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Christian Yelich grounds out sharply, shortstop Mookie Betts to first baseman Freddie Freeman. Jake Bauers to 3rd.",
+      "awayScore": 2,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 27,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 27
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Garrett Mitchell grounds out, second baseman Enrique Hernández to first baseman Freddie Freeman.",
+      "awayScore": 2,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 28,
+      "isTopInning": true,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 28
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Teoscar Hernández flies out to center fielder Garrett Mitchell.",
+      "awayScore": 2,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 29,
+      "isTopInning": false,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 29
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Max Muncy singles on a line drive to right fielder Sal Frelick.",
+      "awayScore": 2,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 30,
+      "isTopInning": false,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 30
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Andy Pages lines out softly to second baseman Brice Turang.",
+      "awayScore": 2,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 31,
+      "isTopInning": false,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 31
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Enrique Hernández grounds out, second baseman Brice Turang to first baseman Jake Bauers.",
+      "awayScore": 2,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 32,
+      "isTopInning": false,
+      "inning": 4,
+      "isComplete": true
+     },
+     "atBatIndex": 32
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Cooper Pratt flies out to center fielder Andy Pages.",
+      "awayScore": 2,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 33,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 33
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Sal Frelick walks.",
+      "awayScore": 2,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 34,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 34
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "David Hamilton singles on a ground ball to center fielder Andy Pages. Sal Frelick scores.",
+      "awayScore": 3,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 35,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 35
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jackson Chourio lines out sharply to center fielder Andy Pages.",
+      "awayScore": 3,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 36,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 36
+    },
+    {
+     "result": {
+      "eventType": "intent_walk",
+      "description": "Evan Phillips intentionally walks Brice Turang.",
+      "awayScore": 3,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 37,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 37
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "William Contreras walks. David Hamilton to 3rd. Brice Turang to 2nd.",
+      "awayScore": 3,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 38,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 38
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Jake Bauers walks. David Hamilton scores. Brice Turang to 3rd. William Contreras to 2nd.",
+      "awayScore": 4,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 39,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 39
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Christian Yelich grounds out, third baseman Max Muncy to first baseman Freddie Freeman.",
+      "awayScore": 4,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 40,
+      "isTopInning": true,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 40
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Shohei Ohtani called out on strikes.",
+      "awayScore": 4,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 41,
+      "isTopInning": false,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 41
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Mookie Betts grounds out, shortstop Cooper Pratt to first baseman Jake Bauers.",
+      "awayScore": 4,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 42,
+      "isTopInning": false,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 42
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Freddie Freeman strikes out swinging.",
+      "awayScore": 4,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 43,
+      "isTopInning": false,
+      "inning": 5,
+      "isComplete": true
+     },
+     "atBatIndex": 43
+    },
+    {
+     "result": {
+      "eventType": "home_run",
+      "description": "Garrett Mitchell homers (2) on a fly ball to center field.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 44,
+      "isTopInning": true,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 44
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Cooper Pratt strikes out on a foul tip.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 45,
+      "isTopInning": true,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 45
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Sal Frelick grounds out, second baseman Enrique Hernández to first baseman Freddie Freeman.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 46,
+      "isTopInning": true,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 46
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "David Hamilton strikes out swinging.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 47,
+      "isTopInning": true,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 47
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Will Smith lines out to left fielder Jackson Chourio.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 48,
+      "isTopInning": false,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 48
+    },
+    {
+     "result": {
+      "eventType": "double",
+      "description": "Kyle Tucker doubles (2) on a line drive to center fielder Garrett Mitchell.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 49,
+      "isTopInning": false,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 49
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Teoscar Hernández grounds out, shortstop Cooper Pratt to first baseman Jake Bauers. Kyle Tucker to 3rd.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 50,
+      "isTopInning": false,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 50
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Max Muncy strikes out swinging.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 51,
+      "isTopInning": false,
+      "inning": 6,
+      "isComplete": true
+     },
+     "atBatIndex": 51
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jackson Chourio lines out to center fielder Andy Pages.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 52,
+      "isTopInning": true,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 52
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Brice Turang flies out to left fielder Teoscar Hernández.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 53,
+      "isTopInning": true,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 53
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "William Contreras grounds out, third baseman Max Muncy to first baseman Freddie Freeman.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 54,
+      "isTopInning": true,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 54
+    },
+    {
+     "result": {
+      "eventType": "double",
+      "description": "Andy Pages doubles (1) on a sharp line drive to left fielder Jackson Chourio.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 55,
+      "isTopInning": false,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 55
+    },
+    {
+     "result": {
+      "eventType": "sac_bunt",
+      "description": "Enrique Hernández out on a sacrifice bunt, first baseman Jake Bauers to second baseman Brice Turang. Andy Pages to 3rd.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 56,
+      "isTopInning": false,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 56
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Shohei Ohtani strikes out swinging.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 57,
+      "isTopInning": false,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 57
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Mookie Betts grounds out, shortstop Cooper Pratt to first baseman Jake Bauers.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 58,
+      "isTopInning": false,
+      "inning": 7,
+      "isComplete": true
+     },
+     "atBatIndex": 58
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jake Bauers flies out to left fielder Teoscar Hernández.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 59,
+      "isTopInning": true,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 59
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Christian Yelich strikes out swinging.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 60,
+      "isTopInning": true,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 60
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Garrett Mitchell lines out sharply to center fielder Andy Pages.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 61,
+      "isTopInning": true,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 61
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Freddie Freeman flies out to left fielder Jackson Chourio.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 62,
+      "isTopInning": false,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 62
+    },
+    {
+     "result": {
+      "eventType": "double",
+      "description": "Will Smith doubles (2) on a line drive to right fielder Sal Frelick. Will Smith to 3rd. Will Smith advances to 3rd, on a fielding error by right fielder Sal Frelick.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 63,
+      "isTopInning": false,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 63
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Kyle Tucker flies out to center fielder Garrett Mitchell.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 64,
+      "isTopInning": false,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 64
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Teoscar Hernández strikes out swinging.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 65,
+      "isTopInning": false,
+      "inning": 8,
+      "isComplete": true
+     },
+     "atBatIndex": 65
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Cooper Pratt grounds out, shortstop Mookie Betts to first baseman Freddie Freeman.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 66,
+      "isTopInning": true,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 66
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Sal Frelick grounds out, third baseman Max Muncy to first baseman Freddie Freeman.",
+      "awayScore": 5,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 67,
+      "isTopInning": true,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 67
+    },
+    {
+     "result": {
+      "eventType": "home_run",
+      "description": "David Hamilton homers (1) on a fly ball to right center field.",
+      "awayScore": 6,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 68,
+      "isTopInning": true,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 68
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Jackson Chourio strikes out swinging.",
+      "awayScore": 6,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 69,
+      "isTopInning": true,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 69
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Tommy Edman grounds out sharply, shortstop Cooper Pratt to first baseman Jake Bauers.",
+      "awayScore": 6,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 70,
+      "isTopInning": false,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 70
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Andy Pages called out on strikes.",
+      "awayScore": 6,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 71,
+      "isTopInning": false,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 71
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Enrique Hernández lines out sharply to left fielder Jackson Chourio.",
+      "awayScore": 6,
+      "homeScore": 4
+     },
+     "about": {
+      "atBatIndex": 72,
+      "isTopInning": false,
+      "inning": 9,
+      "isComplete": true
+     },
+     "atBatIndex": 72
+    }
+   ],
+   "scoringPlays": [
+    13,
+    15,
+    26,
+    35,
+    39,
+    44,
+    68
+   ]
+  },
+  "linescore": {
+   "currentInning": 9,
+   "inningState": "Bottom",
+   "inningHalf": "Bottom",
+   "isTopInning": false,
+   "teams": {
+    "home": {
+     "runs": 4
+    },
+    "away": {
+     "runs": 6
+    }
+   },
+   "defense": {
+    "pitcher": {
+     "id": 676879,
+     "fullName": "Aaron Ashby"
+    },
+    "first": {
+     "id": 641343,
+     "fullName": "Jake Bauers"
+    },
+    "second": {
+     "id": 668930,
+     "fullName": "Brice Turang"
+    },
+    "third": {
+     "id": 666152,
+     "fullName": "David Hamilton"
+    },
+    "batter": {
+     "id": 668930,
+     "fullName": "Brice Turang"
+    },
+    "team": {
+     "id": 158,
+     "name": "Milwaukee Brewers"
+    }
+   },
+   "offense": {
+    "batter": {
+     "id": 571771,
+     "fullName": "Enrique Hernández"
+    },
+    "pitcher": {
+     "id": 621242,
+     "fullName": "Edwin Díaz"
+    },
+    "team": {
+     "id": 119,
+     "name": "Los Angeles Dodgers"
+    }
+   },
+   "balls": 0,
+   "strikes": 2,
+   "outs": 3
+  }
+ }
+}

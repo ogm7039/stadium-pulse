@@ -72,7 +72,7 @@ Secrets and machine-specific values come from the environment (see `.env.example
 ## Architecture
 
 ```
-providers (mock now, live later)        sports/<sport>/rules.py
+providers (mock, live MLB)                sports/<sport>/rules.py
         │  normalized Game snapshots           │ sport-specific events
         ▼                                      ▼
 core/orchestrator.GameService ──► core/state_monitor.GameTracker ──► EventBus
@@ -86,7 +86,7 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
 | Package | Responsibility |
 |---------|----------------|
 | `models/` | Pydantic models. **`None` always means unknown.** Never substitute 0 or "bases empty". |
-| `providers/` | `GameProvider` interface and the deterministic mock provider with scripted games. |
+| `providers/` | `GameProvider` interface, the deterministic mock provider with scripted games, and live providers (`mlb/`: MLB Stats API). |
 | `core/` | Game selection, polling, retry/backoff, freshness, event detection, event bus, persistence. No sport parsing, no hardware. |
 | `sports/` | Per-sport event rules and football field math. |
 | `display/` | Pure-Python 64×32 renderer, fonts, layouts, celebrations. `DisplaySink` implementations. |
@@ -142,7 +142,8 @@ and shuts down gracefully. Logs: `journalctl -u stadium-pulse -f`. Health:
 ## Status and limitations
 
 - ✅ Mock data, game selection, virtual matrix, virtual lights, event detection, web UI, tests.
-- ⏳ **Live data providers**: interface ready, adapters not written. See [docs/data-providers.md](docs/data-providers.md).
+- ✅ **Live MLB** (`provider: live` for `mlb`) from the MLB Stats API, tested against saved real responses.
+- ⏳ **Live NHL and NFL**: not written yet. See [docs/data-providers.md](docs/data-providers.md).
 - ⏳ **Physical matrix and lighting drivers**: explicit placeholders that fail clearly.
   See [docs/hardware.md](docs/hardware.md).
 - Football coordinates and strip mapping: [docs/football-field.md](docs/football-field.md).

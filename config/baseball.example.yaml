@@ -6,7 +6,7 @@ device:
 
 sports:
   - sport: mlb
-    provider: mock
+    provider: mock   # or live: real games from the MLB Stats API
     favorite_teams: [BOS]
   - sport: nfl
     provider: mock

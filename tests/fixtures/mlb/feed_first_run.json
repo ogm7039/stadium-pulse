@@ -1,0 +1,207 @@
+{
+ "gamePk": 849817,
+ "gameData": {
+  "datetime": {
+   "dateTime": "2026-10-18T21:08:00Z"
+  },
+  "status": {
+   "abstractGameState": "Live",
+   "codedGameState": "I",
+   "detailedState": "In Progress",
+   "statusCode": "I"
+  },
+  "teams": {
+   "away": {
+    "id": 139,
+    "name": "Tampa Bay Rays",
+    "abbreviation": "TB"
+   },
+   "home": {
+    "id": 114,
+    "name": "Cleveland Guardians",
+    "abbreviation": "CLE"
+   }
+  }
+ },
+ "liveData": {
+  "plays": {
+   "allPlays": [
+    {
+     "result": {
+      "eventType": "double",
+      "description": "Yandy Díaz doubles (4) on a sharp line drive to center fielder Petey Halpin.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 0,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 0
+    },
+    {
+     "result": {
+      "eventType": "field_out",
+      "description": "Jonathan Aranda flies out to center fielder Petey Halpin.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 1,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 1
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Ryan Vilade walks.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 2,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 2
+    },
+    {
+     "result": {
+      "eventType": "strikeout",
+      "description": "Junior Caminero strikes out swinging.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 3,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 3
+    },
+    {
+     "result": {
+      "eventType": "single",
+      "description": "Chandler Simpson singles on a ground ball to shortstop Brayan Rocchio. Yandy Díaz to 3rd. Ryan Vilade to 2nd.",
+      "awayScore": 0,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 4,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 4
+    },
+    {
+     "result": {
+      "eventType": "walk",
+      "description": "Patrick Bailey challenged (pitch result), call on the field was confirmed: Jonny DeLuca walks. Yandy Díaz scores. Ryan Vilade to 3rd. Chandler Simpson to 2nd.",
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 5,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": true
+     },
+     "atBatIndex": 5
+    },
+    {
+     "result": {
+      "awayScore": 1,
+      "homeScore": 0
+     },
+     "about": {
+      "atBatIndex": 6,
+      "isTopInning": true,
+      "inning": 1,
+      "isComplete": false
+     },
+     "atBatIndex": 6
+    }
+   ],
+   "scoringPlays": [
+    5
+   ]
+  },
+  "linescore": {
+   "currentInning": 1,
+   "inningState": "Top",
+   "inningHalf": "Top",
+   "isTopInning": true,
+   "teams": {
+    "home": {
+     "runs": 0
+    },
+    "away": {
+     "runs": 1
+    }
+   },
+   "defense": {
+    "pitcher": {
+     "id": 800048,
+     "fullName": "Parker Messick"
+    },
+    "first": {
+     "id": 663993,
+     "fullName": "Nathaniel Lowe"
+    },
+    "second": {
+     "id": 683953,
+     "fullName": "Travis Bazzana"
+    },
+    "third": {
+     "id": 608070,
+     "fullName": "José Ramírez"
+    },
+    "batter": {
+     "id": 680757,
+     "fullName": "Steven Kwan"
+    },
+    "team": {
+     "id": 114,
+     "name": "Cleveland Guardians"
+    }
+   },
+   "offense": {
+    "batter": {
+     "id": 689414,
+     "fullName": "Liam Hicks"
+    },
+    "first": {
+     "id": 676356,
+     "fullName": "Jonny DeLuca"
+    },
+    "second": {
+     "id": 802415,
+     "fullName": "Chandler Simpson"
+    },
+    "third": {
+     "id": 668723,
+     "fullName": "Ryan Vilade"
+    },
+    "pitcher": {
+     "id": 656876,
+     "fullName": "Drew Rasmussen"
+    },
+    "team": {
+     "id": 139,
+     "name": "Tampa Bay Rays"
+    }
+   },
+   "balls": 1,
+   "strikes": 1,
+   "outs": 2
+  }
+ }
+}

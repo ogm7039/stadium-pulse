@@ -33,6 +33,7 @@ from stadium_pulse.lighting.outputs import (
 )
 from stadium_pulse.models import Sport
 from stadium_pulse.providers.base import GameProvider
+from stadium_pulse.providers.mlb import MlbStatsProvider
 from stadium_pulse.providers.mock import default_mock_provider
 from stadium_pulse.services.hub import Hub
 from stadium_pulse.services.settings import SettingsService
@@ -47,6 +48,9 @@ def build_providers(config: AppConfig, clock: Clock) -> dict[Sport, GameProvider
     for sport_cfg in config.sports:
         if sport_cfg.provider == "mock":
             providers[sport_cfg.sport] = default_mock_provider(sport_cfg.sport, clock)
+        elif sport_cfg.sport is Sport.MLB:
+            providers[sport_cfg.sport] = MlbStatsProvider(
+                clock, timeout=config.polling.request_timeout_seconds)
         else:
             raise ConfigError(
                 f"live provider for {sport_cfg.sport} is not implemented yet; use provider: mock"

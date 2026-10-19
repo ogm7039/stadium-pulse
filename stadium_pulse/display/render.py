@@ -14,7 +14,6 @@ from PIL import Image, ImageDraw
 from stadium_pulse.display.board import (
     BaseballPanel,
     Board,
-    FieldBar,
     FootballPanel,
     HockeyPanel,
     Panel,
@@ -29,10 +28,8 @@ from stadium_pulse.display.theme import (
     HEIGHT,
     LIGHT,
     RGB,
-    TURF,
     WHITE,
     WIDTH,
-    YELLOW,
     font,
     text_on,
 )
@@ -160,9 +157,9 @@ def _football(canvas: _Canvas, p: FootballPanel, rows: Sequence[TeamRow]) -> Non
     if p.note:
         canvas.text((PANEL_CX, 160), p.note, 58, WHITE, "bold")
         return
-    _label_value(canvas, 84, p.quarter, p.clock or "?")
-    # Who has the ball, and the down.
-    y = 158
+    # The LED strip shows the field; the screen keeps to clock, ball and down.
+    _label_value(canvas, 100, p.quarter, p.clock or "?")
+    y = 185
     if p.possession is not None:
         row = rows[0] if p.possession is Side.AWAY else rows[1]
         label = row.team.abbreviation
@@ -177,29 +174,7 @@ def _football(canvas: _Canvas, p: FootballPanel, rows: Sequence[TeamRow]) -> Non
     elif p.down:
         canvas.text((PANEL_CX, y), p.down, 40, WHITE)
     if p.spot:
-        canvas.text((PANEL_CX, 208), f"BALL ON {p.spot}", 26, GRAY)
-    if p.field is not None:
-        _field(canvas, p.field, 246)
-
-
-def _field(canvas: _Canvas, f: FieldBar, y: int) -> None:
-    x0, x1, h = 640, 900, 26
-    zone = (x1 - x0) // 12
-    fx0, fx1 = x0 + zone, x1 - zone
-
-    def at(yards: float) -> float:
-        return fx0 + (fx1 - fx0) * yards / 100
-
-    canvas.rect(x0, y - h // 2, x1, y + h // 2, TURF)
-    canvas.rect(x0, y - h // 2, fx0, y + h // 2, f.left_zone or DIM)
-    canvas.rect(fx1, y - h // 2, x1, y + h // 2, f.right_zone or DIM)
-    for yard in range(10, 100, 10):
-        canvas.rect(at(yard) - 0.5, y - h // 2, at(yard) + 0.5, y + h // 2, (60, 128, 80))
-    if f.first_down is not None:
-        canvas.rect(at(f.first_down) - 1.5, y - h // 2 - 4, at(f.first_down) + 1.5, y + h // 2 + 4, YELLOW)
-    if f.ball is not None:
-        bx = at(f.ball)
-        canvas.ellipse((bx - 10, y - 6, bx + 10, y + 6), fill=(139, 69, 19), outline=WHITE, width=2)
+        canvas.text((PANEL_CX, 245), f"BALL ON {p.spot}", 28, GRAY)
 
 
 def _label_value(canvas: _Canvas, y: int, label: str, value: str) -> None:

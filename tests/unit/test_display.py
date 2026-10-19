@@ -168,10 +168,10 @@ def test_hockey_finals() -> None:
 
 # -- football ------------------------------------------------------------------------------
 
-def nfl(orientation: str = "possession", **details: Any) -> FootballPanel:
+def nfl(**details: Any) -> FootballPanel:
     game = make_game(sport=Sport.NFL, home_score=7, away_score=3,
                      details={"kind": "nfl", "quarter": 3, "clock": "7:12", **details})
-    panel = build_board(view(game), T0, RenderSettings(tz=UTC, football_orientation=orientation)).panel
+    panel = build_board(view(game), T0, UTC_SETTINGS).panel
     assert isinstance(panel, FootballPanel)
     return panel
 
@@ -180,20 +180,28 @@ def test_football_down_spot_and_possession() -> None:
     # Away (BOS) has the ball on the home (TOR) 35, 2nd & 7.
     p = nfl(possession="away", down=2, yards_to_go=7, ball_yards_from_home_goal=35)
     assert (p.quarter, p.clock, p.possession, p.down, p.spot) == ("3RD", "7:12", Side.AWAY, "2ND & 7", "TOR 35")
-    # Possession view: the offense attacks left to right, so the ball sits at
-    # 65 yards from its own goal and the first-down line 7 yards further on.
-    assert (p.field.ball, p.field.first_down) == (65, 72)
+    assert nfl(possession="home", down=1, ball_yards_from_home_goal=50).spot == "50"
 
 
-def test_football_fixed_orientation_and_goal_to_go() -> None:
-    p = nfl("fixed", possession="away", down=1, yards_to_go=4, goal_to_go=True,
-            ball_yards_from_home_goal=4)
-    assert p.down == "1ST & GOAL" and p.field.ball == 4 and p.field.first_down is None
+def test_football_goal_to_go() -> None:
+    p = nfl(possession="away", down=1, yards_to_go=4, goal_to_go=True, ball_yards_from_home_goal=4)
+    assert p.down == "1ST & GOAL" and p.spot == "TOR 4"
+
+
+def test_football_screen_has_no_field_diagram() -> None:
+    # The LED strip shows the field; the screen's football panel has no turf.
+    game = make_game(sport=Sport.NFL, details={"kind": "nfl", "quarter": 3, "clock": "7:12",
+                                               "possession": "away", "down": 2, "yards_to_go": 7,
+                                               "ball_yards_from_home_goal": 35})
+    image = render_board(board(game))
+    panel = image.crop((600, 0, WIDTH, HEIGHT)).convert("RGB")
+    greens = [px for px in panel.getdata() if px[1] > 60 and px[1] > px[0] * 1.5 and px[1] > px[2] * 1.5]
+    assert not greens
 
 
 def test_football_unknowns_and_halftime() -> None:
     p = nfl(possession=None, down=None, ball_yards_from_home_goal=None)
-    assert p.possession is None and p.down is None and p.spot is None and p.field.ball is None
+    assert p.possession is None and p.down is None and p.spot is None
     assert nfl(down=3, yards_to_go=None, possession="home").down == "3RD & ?"
     assert nfl(in_halftime=True).note == "HALFTIME"
     assert nfl(quarter=5).quarter == "OT"

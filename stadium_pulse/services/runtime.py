@@ -240,7 +240,7 @@ class Runtime:
     def _render_settings(self) -> RenderSettings:
         tz = self.tz or self.clock.now().astimezone().tzinfo
         assert tz is not None
-        return RenderSettings(tz=tz, football_orientation=self.settings.current.football_orientation)
+        return RenderSettings(tz=tz)
 
     def _on_view(self, view: GameView) -> None:
         self.display.set_view(view)

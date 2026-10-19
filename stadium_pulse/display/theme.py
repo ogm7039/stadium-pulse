@@ -23,8 +23,6 @@ DIM: RGB = (58, 63, 71)  # empty bases, unused dots
 NEUTRAL: RGB = (52, 57, 64)  # team row without a usable colour
 AMBER: RGB = (255, 176, 32)
 RED: RGB = (230, 57, 70)
-YELLOW: RGB = (255, 214, 0)  # first-down line
-TURF: RGB = (28, 92, 48)
 
 FONT_DIR = Path(__file__).resolve().parent / "assets" / "fonts"
 

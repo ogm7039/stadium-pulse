@@ -27,13 +27,7 @@ from stadium_pulse.models import (
     Team,
 )
 from stadium_pulse.display.theme import RGB, matchup_fills, text_on
-from stadium_pulse.sports.football.field import (
-    Orientation,
-    attack_direction,
-    left_end_zone_owner,
-    spot_label,
-    to_display_axis,
-)
+from stadium_pulse.sports.football.field import spot_label
 
 UNKNOWN = "?"
 
@@ -41,7 +35,6 @@ UNKNOWN = "?"
 @dataclass(frozen=True)
 class RenderSettings:
     tz: tzinfo
-    football_orientation: Orientation = "possession"
 
 
 # -- the tree ------------------------------------------------------------------
@@ -87,16 +80,6 @@ class HockeyPanel:
 
 
 @dataclass(frozen=True)
-class FieldBar:
-    """Mini field, left to right on screen. Positions are 0..100 yards."""
-
-    ball: float | None
-    first_down: float | None
-    left_zone: RGB | None
-    right_zone: RGB | None
-
-
-@dataclass(frozen=True)
 class FootballPanel:
     quarter: str  # "3RD", "OT", "?"
     clock: str | None
@@ -104,7 +87,6 @@ class FootballPanel:
     possession: Side | None
     down: str | None  # "2ND & 7", "1ST & GOAL"
     spot: str | None  # "GB 35", "50"
-    field: FieldBar | None
 
 
 Panel = StatusPanel | BaseballPanel | HockeyPanel | FootballPanel
@@ -146,11 +128,11 @@ def build_board(
                 fill=fills[side], text=text_on(fills[side]))
         for side in (Side.AWAY, Side.HOME)
     )
-    return Board(rows=rows, panel=_panel(game, now, settings, fills),  # type: ignore[arg-type]
+    return Board(rows=rows, panel=_panel(game, now, settings),  # type: ignore[arg-type]
                  footer=_footer(view.health.freshness))
 
 
-def _panel(game: Game, now: datetime, settings: RenderSettings, fills: dict[Side, RGB]) -> Panel:
+def _panel(game: Game, now: datetime, settings: RenderSettings) -> Panel:
     status = game.status
     if status.is_upcoming:
         time_text, day = format_start(game.scheduled_start, now, settings.tz)
@@ -171,7 +153,7 @@ def _panel(game: Game, now: datetime, settings: RenderSettings, fills: dict[Side
     if isinstance(d, HockeyDetails):
         return _hockey(game, d)
     if isinstance(d, FootballDetails):
-        return _football(game, d, settings.football_orientation, fills)
+        return _football(game, d)
     return StatusPanel(game.status_detail.upper() if game.status_detail else UNKNOWN)
 
 
@@ -214,8 +196,7 @@ def _strength(d: HockeyDetails) -> tuple[str | None, Side | None]:
     return ("POWER PLAY" if (big, small) == (5, 4) else f"{big} ON {small}"), side
 
 
-def _football(game: Game, d: FootballDetails, orientation: Orientation,
-              fills: dict[Side, RGB]) -> FootballPanel:
+def _football(game: Game, d: FootballDetails) -> FootballPanel:
     quarter = UNKNOWN if d.quarter is None else ("OT" if d.quarter == 5 else
                                                  f"{d.quarter - 4}OT" if d.quarter > 5 else
                                                  ordinal(d.quarter))
@@ -227,7 +208,7 @@ def _football(game: Game, d: FootballDetails, orientation: Orientation,
     possession = Side(d.possession) if d.possession else None
     if note:
         return FootballPanel(quarter=quarter, clock=None, note=note, possession=None, down=None,
-                             spot=None, field=None)
+                             spot=None)
 
     down = None
     if d.down is not None:
@@ -238,25 +219,7 @@ def _football(game: Game, d: FootballDetails, orientation: Orientation,
         territory, line = spot_label(d.ball_yards_from_home_goal)
         spot = str(line) if territory is None else f"{game.team(territory).abbreviation} {line}"
     return FootballPanel(quarter=quarter, clock=d.clock or UNKNOWN, note=None,
-                         possession=possession, down=down, spot=spot,
-                         field=_field_bar(d, orientation, possession, fills))
-
-
-def _field_bar(d: FootballDetails, orientation: Orientation, possession: Side | None,
-               fills: dict[Side, RGB]) -> FieldBar:
-    left_owner = left_end_zone_owner(orientation, possession)
-    ball = first_down = None
-    if d.ball_yards_from_home_goal is not None:
-        ball = to_display_axis(d.ball_yards_from_home_goal, orientation, possession)
-    direction = attack_direction(orientation, possession)
-    if ball is not None and direction is not None and d.yards_to_go is not None and not d.goal_to_go:
-        first_down = min(100.0, max(0.0, ball + direction * d.yards_to_go))
-    return FieldBar(
-        ball=ball,
-        first_down=first_down,
-        left_zone=fills[left_owner] if left_owner else None,
-        right_zone=fills[left_owner.other] if left_owner else None,
-    )
+                         possession=possession, down=down, spot=spot)
 
 
 # -- small helpers ------------------------------------------------------------------

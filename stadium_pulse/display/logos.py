@@ -1,8 +1,10 @@
 """Team logos for the score rows, from ESPN's logo CDN, cached on disk.
 
-The renderer asks synchronously (``get``) and never waits on the network: a
-logo that is not cached yet is queued, ``fetch_wanted`` downloads it in the
-background, and ``version`` changes so the screen redraws with it. Until then
+Logos sit straight on the team colour, so a row asks for ESPN's light- or
+dark-background version to match. The renderer asks synchronously (``get``)
+and never waits on the network: a logo that is not cached yet is queued,
+``fetch_wanted`` downloads it in the background, and ``version`` changes so
+the screen redraws with it. Until then
 (or if it cannot be fetched) the row simply shows no logo.
 
 Logos are the teams' trademarks; this is for a personal scoreboard.
@@ -25,8 +27,9 @@ from stadium_pulse.providers.http import USER_AGENT
 
 log = logging.getLogger(__name__)
 
-URL = "https://a.espncdn.com/i/teamlogos/{league}/500/{code}.png"
-CACHED_SIZE = 192  # px; drawn at ~78 px, x2 supersampling
+# "500" suits light backgrounds, "500-dark" dark ones (checked for every team).
+URL = "https://a.espncdn.com/i/teamlogos/{league}/{variant}/{code}.png"
+CACHED_SIZE = 240  # px; drawn at 120 px, x2 supersampling
 RETRY_AFTER = timedelta(hours=6)
 
 # League abbreviation -> ESPN's file name, where they differ from lowercase.
@@ -37,9 +40,12 @@ ESPN_CODES: dict[Sport, dict[str, str]] = {
 }
 
 
-def logo_url(sport: Sport, team: Team) -> str:
+def logo_url(sport: Sport, team: Team, on_dark: bool = False) -> str:
     code = ESPN_CODES[sport].get(team.abbreviation, team.abbreviation.lower())
-    return URL.format(league=sport.value, code=code)
+    return URL.format(league=sport.value, variant="500-dark" if on_dark else "500", code=code)
+
+
+Key = tuple[Sport, str, bool]  # sport, abbreviation, on_dark
 
 
 class LogoStore:
@@ -48,18 +54,21 @@ class LogoStore:
         self._clock = clock
         self._client = client or httpx.AsyncClient(
             timeout=10, follow_redirects=True, headers={"User-Agent": USER_AGENT})
-        self._images: dict[tuple[Sport, str], Image.Image | None] = {}
-        self._wanted: set[tuple[Sport, str]] = set()
-        self._failed: dict[tuple[Sport, str], datetime] = {}
+        self._images: dict[Key, Image.Image | None] = {}
+        self._wanted: set[Key] = set()
+        self._failed: dict[Key, datetime] = {}
         self.version = 0
 
-    def _path(self, key: tuple[Sport, str]) -> Path:
-        return self._dir / key[0].value / f"{key[1]}.png"
+    def _path(self, key: Key) -> Path:
+        sport, abbreviation, on_dark = key
+        # The size is part of the path so a size change never reuses old files.
+        name = f"{abbreviation}{'-dark' if on_dark else ''}.png"
+        return self._dir / str(CACHED_SIZE) / sport.value / name
 
-    def get(self, sport: Sport, team: Team) -> Image.Image | None:
+    def get(self, sport: Sport, team: Team, on_dark: bool = False) -> Image.Image | None:
         if team.abbreviation == "TBD":
             return None
-        key = (sport, team.abbreviation)
+        key = (sport, team.abbreviation, on_dark)
         if key in self._images:
             return self._images[key]
         path = self._path(key)
@@ -80,8 +89,8 @@ class LogoStore:
         loaded = 0
         for key in sorted(self._wanted):
             self._wanted.discard(key)
-            sport, abbreviation = key
-            url = logo_url(sport, Team(id="-", abbreviation=abbreviation, name=abbreviation))
+            sport, abbreviation, on_dark = key
+            url = logo_url(sport, Team(id="-", abbreviation=abbreviation, name=abbreviation), on_dark)
             try:
                 response = await self._client.get(url)
                 response.raise_for_status()

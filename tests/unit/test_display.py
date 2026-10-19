@@ -273,6 +273,8 @@ def test_logo_urls_use_espn_codes() -> None:
     from stadium_pulse.display.logos import logo_url
     team = lambda abbr: Team(id="x", abbreviation=abbr, name=abbr)  # noqa: E731
     assert logo_url(Sport.NHL, team("TBL")) == "https://a.espncdn.com/i/teamlogos/nhl/500/tb.png"
+    assert logo_url(Sport.NHL, team("TBL"), on_dark=True) == \
+        "https://a.espncdn.com/i/teamlogos/nhl/500-dark/tb.png"
     assert logo_url(Sport.MLB, team("CWS")) == "https://a.espncdn.com/i/teamlogos/mlb/500/chw.png"
     assert logo_url(Sport.NFL, team("KC")) == "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png"
 
@@ -295,10 +297,12 @@ async def test_logos_download_once_cache_and_redraw(tmp_path: Any) -> None:
     assert store.get(Sport.NHL, bos) is None and store.get(Sport.NHL, tor) is None  # queued
     assert await store.fetch_wanted() == 1 and store.version == 1
     logo = store.get(Sport.NHL, bos)
-    assert logo is not None and max(logo.size) == 192  # stored shrunk
-    assert (tmp_path / "nhl" / "BOS.png").exists()
+    assert logo is not None and max(logo.size) == 240  # stored shrunk
+    assert (tmp_path / "240" / "nhl" / "BOS.png").exists()
+    assert store.get(Sport.NHL, bos, on_dark=True) is None  # the dark version is separate
     # A failed logo is not retried on every frame.
-    assert store.get(Sport.NHL, tor) is None and await store.fetch_wanted() == 0
+    # Only BOS's dark version arrives; the failed TOR is not retried yet.
+    assert store.get(Sport.NHL, tor) is None and await store.fetch_wanted() == 1
     assert requests.count("/i/teamlogos/nhl/500/tor.png") == 1
     clock.advance(7 * 3600)
     store.get(Sport.NHL, tor)
@@ -310,10 +314,22 @@ async def test_logos_download_once_cache_and_redraw(tmp_path: Any) -> None:
     assert offline.get(Sport.MLB, Team(id="t", abbreviation="TBD", name="TB/CLE")) is None
 
 
-def test_logo_drawn_on_a_white_tile() -> None:
-    game = mlb()
-    logo = Image.new("RGBA", (200, 200), (255, 0, 0, 255))
-    image = render_board(board(game), logos=lambda sport, team: logo)
-    # Away row: tile x 34..120, y 61..147; the logo sits 4 px inside it.
-    assert image.getpixel((77, 104)) == (255, 0, 0)  # logo
-    assert image.getpixel((36, 104)) == (255, 255, 255)  # tile margin
+def test_rows_fill_the_height_and_logos_sit_on_the_team_colour() -> None:
+    asked: list[tuple[str, bool]] = []
+    logo = Image.new("RGBA", (200, 200), (255, 0, 0, 0))
+    logo.paste((255, 0, 0, 255), (60, 60, 140, 140))  # opaque centre, transparent edge
+
+    def lookup(sport: Sport, team: Team, on_dark: bool) -> Image.Image:
+        asked.append((team.abbreviation, on_dark))
+        return logo
+
+    navy = Team(id="n", abbreviation="NAV", name="Navy", primary_color="#0C2340")
+    gold = Team(id="g", abbreviation="GLD", name="Gold", primary_color="#FFB81C")
+    game = make_game(sport=Sport.NHL).model_copy(update={"away": navy, "home": gold})
+    image = render_board(board(game), logos=lookup)
+    assert asked == [("NAV", True), ("GLD", False)]  # dark-background logo on navy
+    assert image.getpixel((300, 1)) == (12, 35, 64)  # away colour reaches the top edge
+    assert image.getpixel((300, 318)) == (255, 184, 28)  # home colour reaches the bottom
+    # Away row: logo box x 42..162, y 20..140 (no white tile behind it).
+    assert image.getpixel((102, 80)) == (255, 0, 0)  # opaque part of the logo
+    assert image.getpixel((46, 24)) == (12, 35, 64)  # transparent part shows the row colour

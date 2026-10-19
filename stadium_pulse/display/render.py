@@ -40,15 +40,16 @@ from stadium_pulse.models import Side, Sport, Team
 
 SUPERSAMPLE = 2
 
-# Team rows (left).
+# Team rows (left): each takes half the screen height.
 ROW_X, ROW_W = 24, 548
-ROW_TOP, ROW_H, ROW_GAP = 50, 109, 2
-LOGO_SIZE = 86
+ROW_TOP, ROW_H, ROW_GAP = 0, HEIGHT // 2, 0
+LOGO_SIZE = 120
 # Sport panel (right).
 PANEL_X0, PANEL_X1 = 604, 936
 PANEL_CX = (PANEL_X0 + PANEL_X1) // 2
 
-LogoLookup = Callable[[Sport, Team], Image.Image | None]
+# (sport, team, on_dark) -> logo; on_dark asks for the version made for dark backgrounds.
+LogoLookup = Callable[[Sport, Team, bool], Image.Image | None]
 
 
 def render_board(board: Board, logos: LogoLookup | None = None) -> Image.Image:
@@ -70,15 +71,13 @@ def render_board(board: Board, logos: LogoLookup | None = None) -> Image.Image:
 def _team_row(canvas: _Canvas, row: TeamRow, top: int, logos: LogoLookup | None) -> None:
     canvas.rect(ROW_X, top, ROW_X + ROW_W, top + ROW_H, row.fill)
     mid = top + ROW_H // 2
-    x = ROW_X + 26
-    logo = logos(row.sport, row.team) if logos else None
+    x = ROW_X + 30
+    logo = logos(row.sport, row.team, row.text == WHITE) if logos else None
     if logo is not None:
-        box = top + (ROW_H - LOGO_SIZE) // 2
-        canvas.rounded(ROW_X + 10, box, ROW_X + 10 + LOGO_SIZE, box + LOGO_SIZE, 10, WHITE)
-        canvas.paste(logo, ROW_X + 14, box + 4, LOGO_SIZE - 8)
-        x = ROW_X + 10 + LOGO_SIZE + 22
-    canvas.text((x, mid), row.team.abbreviation, 64, row.text, anchor="lm")
-    canvas.text((ROW_X + ROW_W - 30, mid), row.score, 76, row.text, "bold", anchor="rm")
+        canvas.paste(logo, ROW_X + 18, top + (ROW_H - LOGO_SIZE) // 2, LOGO_SIZE)
+        x = ROW_X + 18 + LOGO_SIZE + 24
+    canvas.text((x, mid), row.team.abbreviation, 84, row.text, anchor="lm")
+    canvas.text((ROW_X + ROW_W - 32, mid), row.score, 104, row.text, "bold", anchor="rm")
 
 
 def _panel(canvas: _Canvas, panel: Panel, rows: Sequence[TeamRow]) -> None:

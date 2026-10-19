@@ -1,0 +1,37 @@
+# systemd unit for a Stadium Pulse scoreboard.
+# Installed by scripts/install_pi.sh to /etc/systemd/system/stadium-pulse.service.
+# Device-specific settings live in /etc/stadium-pulse.env (config path, token).
+
+[Unit]
+Description=Stadium Pulse scoreboard
+Wants=network-online.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=simple
+User=stadium
+Group=stadium
+WorkingDirectory=/opt/stadium-pulse
+EnvironmentFile=/etc/stadium-pulse.env
+# StateDirectory creates /var/lib/stadium-pulse owned by the service user.
+StateDirectory=stadium-pulse
+Environment=STADIUM_PULSE_STATE_DIR=/var/lib/stadium-pulse
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/stadium-pulse/.venv/bin/python -m stadium_pulse
+Restart=on-failure
+RestartSec=5
+# Uvicorn handles SIGTERM: the app clears the display and switches lights off.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+# Exit code 2 = invalid configuration; restarting will not fix it.
+RestartPreventExitStatus=2
+
+# Hardening (relax when a hardware driver needs device access; the HUB75
+# matrix library in particular may need to run as root).
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

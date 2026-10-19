@@ -1,15 +1,14 @@
 # Sports data providers
 
-> **Status:** **MLB and NHL are live** (`provider: live`), see below. NFL only has the
-> deterministic **mock** provider; `provider: live` for it fails at startup with
-> "not implemented". Its candidate API below is still unconfirmed.
+> **Status:** **all three sports have live providers** (`provider: live`): MLB, NHL and
+> NFL, described below. The deterministic **mock** providers remain the default.
 
 ## Polling and celebrations (owner's rule)
 
 Providers are polled at a fixed interval (`live_interval_seconds`, default 10 s); nothing
 streams, so the shown clock can lag by that much. The lights fire when a polled score goes
 up. A score that goes back down (a goal called back) is shown silently, like the stadium
-horn that plays before review. NHL (and NFL, when added) are therefore **score only**
+horn that plays before review. NHL and NFL are therefore **score only**
 (`scoring_plays=None`). MLB keeps its play list because it is the only way to recognize a
 home run.
 
@@ -112,12 +111,34 @@ whether it is present at even strength, what `clock.timeRemaining` holds during
 intermissions, and update latency. Until then the parser leaves strength unknown when
 `situation` is missing and hides the clock during intermissions.
 
-## Candidates to evaluate (next)
+## NFL: ESPN site API (live)
 
-| Sport | Candidate | Expected to provide | Concerns |
-|-------|-----------|---------------------|----------|
-| NFL | ESPN site API (scoreboard / summary) | possession, down and distance, yard line, scoring plays | unofficial; no free official NFL feed is known |
+Code: [`providers/nfl/`](../stadium_pulse/providers/nfl/). Unofficial and undocumented (it
+backs espn.com), no key needed. No free official NFL feed is known.
 
-Each of these needs checking for: real field availability during a live game, update
-latency, rate limits, and how the provider reports ball position and possession.
-That last point determines the conversion to `ball_yards_from_home_goal`.
+| Call | Endpoint | Size (gzip) |
+|------|----------|-------------|
+| `list_games` | `/apis/site/v2/sports/football/nfl/scoreboard`: the current week, Thursday to Monday | ~20 KB, every `schedule_refresh_seconds` |
+| `get_game` | the same with `?dates=YYYYMMDD` for that game's day, then the event is picked by id | 4–17 KB, every `live_interval_seconds` |
+
+`dates` is the US Eastern calendar date (Monday night's 00:15 UTC kickoff is under Monday).
+The provider remembers each game's date from `list_games`. `/summary?event=` has more
+(drives, scoring plays) but is ~57 KB, so it is not polled. A `dates=A-B` range returned
+HTTP 400.
+
+Verified against real responses (Oct 2026, `tests/fixtures/nfl/`):
+
+- **Status:** `status.type.state` pre/in/post, refined by `type.name`
+  (STATUS_HALFTIME/STATUS_END_PERIOD → `break`, *DELAY* → `delayed`,
+  POSTPONED/SUSPENDED → postponed, CANCELED → cancelled). Overtime finals stay
+  STATUS_FINAL with detail "Final/OT" and period 5.
+- **Scores:** games that have not started report "0", which becomes unknown.
+- **Field position:** `situation.possessionText` reads "GB 42", converted to yards from
+  the home goal line ("GB 42" with GB at home = 42; with GB away = 58; "50" = midfield).
+  Checked against finished games' plays, whose `start.yardLine` uses the home-goal-line
+  convention. `situation.yardLine` is not yet confirmed, so it is not used.
+- **Colours:** ESPN supplies `color`/`alternateColor`, so there is no static table.
+
+Not verified yet: the **live** `situation` block on the scoreboard (field names, what
+`down` holds on kickoffs and tries, whether it disappears at halftime). Until then:
+downs outside 1–4 become unknown, and no situation block means unknown field state.

@@ -7,7 +7,7 @@ device:
 
 sports:
   - sport: nfl
-    provider: mock
+    provider: mock   # or live: real games from ESPN
     favorite_teams: [NE]
   - sport: nhl
     provider: mock

@@ -12,7 +12,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from stadium_pulse import __version__
-from stadium_pulse.config import AppConfig, ConfigError, Edition
+from stadium_pulse.config import AppConfig, Edition
 from stadium_pulse.core.clock import Clock, SystemClock
 from stadium_pulse.core.event_bus import EventBus
 from stadium_pulse.core.events import Event
@@ -34,6 +34,7 @@ from stadium_pulse.lighting.outputs import (
 from stadium_pulse.models import Sport
 from stadium_pulse.providers.base import GameProvider
 from stadium_pulse.providers.mlb import MlbStatsProvider
+from stadium_pulse.providers.nfl import EspnNflProvider
 from stadium_pulse.providers.nhl import NhlWebProvider
 from stadium_pulse.providers.mock import default_mock_provider
 from stadium_pulse.services.hub import Hub
@@ -44,21 +45,21 @@ from stadium_pulse.sports.registry import default_rules
 log = logging.getLogger(__name__)
 
 
+LIVE_PROVIDERS = {
+    Sport.MLB: MlbStatsProvider,
+    Sport.NHL: NhlWebProvider,
+    Sport.NFL: EspnNflProvider,
+}
+
+
 def build_providers(config: AppConfig, clock: Clock) -> dict[Sport, GameProvider]:
     providers: dict[Sport, GameProvider] = {}
     for sport_cfg in config.sports:
         if sport_cfg.provider == "mock":
             providers[sport_cfg.sport] = default_mock_provider(sport_cfg.sport, clock)
-        elif sport_cfg.sport is Sport.MLB:
-            providers[sport_cfg.sport] = MlbStatsProvider(
-                clock, timeout=config.polling.request_timeout_seconds)
-        elif sport_cfg.sport is Sport.NHL:
-            providers[sport_cfg.sport] = NhlWebProvider(
-                clock, timeout=config.polling.request_timeout_seconds)
         else:
-            raise ConfigError(
-                f"live provider for {sport_cfg.sport} is not implemented yet; use provider: mock"
-            )
+            live = LIVE_PROVIDERS[sport_cfg.sport]
+            providers[sport_cfg.sport] = live(clock, timeout=config.polling.request_timeout_seconds)
     return providers
 
 

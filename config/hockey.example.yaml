@@ -1,4 +1,4 @@
-# Hockey edition: 64x32 matrix + two goal lamps (one per team).
+# Hockey edition: 960x320 LCD + two goal lamps (one per team).
 device:
   name: Hockey Scoreboard
   edition: hockey
@@ -19,9 +19,9 @@ sports:
     favorite_teams: [BOS]
 
 display:
-  backend: simulator
-  brightness: 80
-  fps: 10
+  backend: simulator   # or hdmi: the LCD, full screen on the Pi (a window on a desktop)
+  rotation: auto       # hdmi only: 0/90/180/270 if the picture is sideways or upside down
+  logos: true          # team logos from ESPN, cached under state_dir/logos
 
 lighting:
   backend: simulator

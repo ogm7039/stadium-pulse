@@ -33,8 +33,8 @@
 
   <main class="grid">
     <section class="card card-display">
-      <h2>Display <span class="muted small">64 × 32 matrix</span></h2>
-      <div class="matrix-frame"><canvas id="matrix" width="640" height="320" aria-label="Simulated LED matrix"></canvas></div>
+      <h2>Display <span class="muted small">960 × 320 LCD</span></h2>
+      <div class="screen-frame"><img id="screen" width="960" height="320" alt="Simulated scoreboard screen"></div>
       <p id="now-showing" class="now-showing muted">Waiting for data…</p>
       <p id="data-error" class="error" hidden></p>
     </section>
@@ -94,7 +94,6 @@
         </label>
         <div class="row wrap">
           <label>Goal light (s) <input id="goal-light" type="number" min="1" max="120" step="1"></label>
-          <label>Celebration (s) <input id="celebration" type="number" min="1" max="60" step="1"></label>
         </div>
         <div class="button-row">
           <button type="submit">Save settings</button>

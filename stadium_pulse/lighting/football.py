@@ -9,9 +9,8 @@ from stadium_pulse.config import FootballLightingConfig
 from stadium_pulse.core.clock import Clock
 from stadium_pulse.core.events import Event, FieldGoalScored, TouchdownScored
 from stadium_pulse.core.orchestrator import GameView
-from stadium_pulse.display.framebuffer import BLACK, FIELD_GREEN, RGB, WHITE, YELLOW
-from stadium_pulse.display.layouts.common import side_color
 from stadium_pulse.lighting.base import ChannelSpec, Held, LightingFrame
+from stadium_pulse.lighting.colors import BLACK, FIELD_GREEN, RGB, WHITE, YELLOW, side_color
 from stadium_pulse.lighting.effects import StripEffect
 from stadium_pulse.models import FootballDetails, Game, Side, Sport
 from stadium_pulse.sports.football.field import (

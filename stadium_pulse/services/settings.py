@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from stadium_pulse.config import AppConfig
 from stadium_pulse.core.persistence import JsonStore
@@ -19,7 +19,14 @@ class DeviceSettings(BaseModel):
     brightness: int = Field(ge=5, le=100)
     football_orientation: Literal["possession", "fixed"]
     goal_light_seconds: float = Field(gt=0, le=120)
-    celebration_seconds: float = Field(gt=0, le=60)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _drop_retired(cls, data: object) -> object:
+        # The screen no longer celebrates; older settings files still carry this.
+        if isinstance(data, dict):
+            data = {k: v for k, v in data.items() if k != "celebration_seconds"}
+        return data
 
     @field_validator("favorite_teams")
     @classmethod
@@ -45,7 +52,6 @@ def defaults_from(config: AppConfig) -> DeviceSettings:
         brightness=config.display.brightness,
         football_orientation=config.lighting.football.orientation,
         goal_light_seconds=config.lighting.hockey.goal_light_seconds,
-        celebration_seconds=config.display.celebration_seconds,
     )
 
 

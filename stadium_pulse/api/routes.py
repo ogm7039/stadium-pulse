@@ -13,7 +13,7 @@ from stadium_pulse import __version__
 from stadium_pulse.api.security import admin_guard, websocket_origin_ok
 from stadium_pulse.core.game_selection import Selection
 from stadium_pulse.display.browser_simulator import SimulatorSink
-from stadium_pulse.display.framebuffer import HEIGHT, WIDTH
+from stadium_pulse.display.theme import HEIGHT, WIDTH
 from stadium_pulse.models import GameRef, Sport
 from stadium_pulse.providers.base import GameNotFoundError
 from stadium_pulse.services.runtime import Runtime
@@ -91,8 +91,8 @@ def build_router(runtime: Runtime) -> APIRouter:
         sink = runtime.display_sink
         if not isinstance(sink, SimulatorSink):
             raise HTTPException(status.HTTP_404_NOT_FOUND, "display is not the simulator")
-        return {"width": WIDTH, "height": HEIGHT,
-                "rgb_base64": base64.b64encode(sink.latest).decode()}
+        return {"width": WIDTH, "height": HEIGHT, "format": "png",
+                "png_base64": base64.b64encode(sink.latest).decode()}
 
     # -- selection & settings ---------------------------------------------
     @router.put("/api/selection", dependencies=[admin])
@@ -143,7 +143,7 @@ def build_router(runtime: Runtime) -> APIRouter:
     @router.post("/api/lighting/reset", dependencies=[admin])
     async def reset_lighting(_: EmptyBody) -> dict[str, object]:
         runtime.lighting.director.reset()
-        runtime.display.clear_effects()
+        runtime.display.clear_message()
         return {"reset": True}
 
     @router.post("/api/display/message", dependencies=[admin])

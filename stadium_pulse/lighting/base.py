@@ -19,7 +19,7 @@ from typing import Generic, Literal, Protocol, TypeVar
 from stadium_pulse.core.clock import Clock
 from stadium_pulse.core.events import Event
 from stadium_pulse.core.orchestrator import GameView
-from stadium_pulse.display.framebuffer import RGB
+from stadium_pulse.lighting.colors import RGB
 
 log = logging.getLogger(__name__)
 

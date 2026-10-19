@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import base64
+import io
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 import yaml
+from PIL import Image
 from fastapi.testclient import TestClient
 
 from stadium_pulse.api.app import create_app
@@ -114,7 +118,9 @@ def test_simulation_drives_events_and_lights(client: TestClient, runtime: Runtim
     assert client.get("/api/status").json()["lighting"]["frame"]["lamps"]["goal_away"] is True
 
     frame = client.get("/api/display/frame").json()
-    assert (frame["width"], frame["height"]) == (64, 32)
+    assert (frame["width"], frame["height"], frame["format"]) == (960, 320, "png")
+    image = Image.open(io.BytesIO(base64.b64decode(frame["png_base64"])))
+    assert image.size == (960, 320)
 
 
 def test_outage_toggle_reports_stale(client: TestClient, runtime: Runtime) -> None:
@@ -135,7 +141,18 @@ def test_settings_update_validate_and_reset(client: TestClient, runtime: Runtime
     assert client.put("/api/settings", json={"brightness": 400}).status_code == 422
     assert client.put("/api/settings", json={"favorite_teams": {"nba": ["BOS"]}}).status_code == 422
     assert client.put("/api/settings", json={"surprise": True}).status_code == 422
-    assert client.post("/api/settings/reset", json={}).json()["brightness"] == 80
+    assert client.post("/api/settings/reset", json={}).json()["brightness"] == 100
+
+
+def test_old_settings_file_with_retired_keys_still_loads(tmp_path: Path) -> None:
+    state = tmp_path / "state"
+    state.mkdir()
+    (state / "settings.json").write_text(json.dumps({
+        "favorite_teams": {"nhl": ["NYR"]}, "brightness": 55, "football_orientation": "fixed",
+        "goal_light_seconds": 9, "celebration_seconds": 6}))
+    runtime = make_runtime(tmp_path)
+    assert runtime.settings.current.brightness == 55  # kept, not reset to defaults
+    assert runtime.settings.current.favorite_teams[Sport.NHL] == ["NYR"]
 
 
 def test_effects_and_messages(client: TestClient) -> None:
@@ -169,7 +186,7 @@ def test_websocket_sends_state_and_frame(client: TestClient) -> None:
     with client.websocket_connect("/ws") as ws:
         first = ws.receive_json()
         assert first["type"] == "state"
-        assert len(ws.receive_bytes()) == 64 * 32 * 3
+        assert ws.receive_bytes().startswith(b"\x89PNG")
 
 
 def test_websocket_rejects_foreign_origin(client: TestClient) -> None:

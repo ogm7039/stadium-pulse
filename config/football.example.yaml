@@ -1,4 +1,4 @@
-# Football edition: 64x32 matrix + field-position LED strip
+# Football edition: 960x320 LCD + field-position LED strip
 # ([end zone][100 field LEDs][end zone]).
 device:
   name: Football Scoreboard
@@ -14,7 +14,9 @@ sports:
     favorite_teams: [BOS]
 
 display:
-  backend: simulator
+  backend: simulator   # or hdmi: the LCD, full screen on the Pi (a window on a desktop)
+  rotation: auto       # hdmi only: 0/90/180/270 if the picture is sideways or upside down
+  logos: true          # team logos from ESPN, cached under state_dir/logos
 
 lighting:
   backend: simulator

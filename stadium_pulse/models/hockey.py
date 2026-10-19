@@ -20,3 +20,6 @@ class HockeyDetails(BaseModel):
     away_skaters: int | None = Field(default=None, ge=0, le=6)
     home_empty_net: bool | None = None
     away_empty_net: bool | None = None
+    # Shots on goal so far.
+    home_shots: int | None = Field(default=None, ge=0)
+    away_shots: int | None = Field(default=None, ge=0)

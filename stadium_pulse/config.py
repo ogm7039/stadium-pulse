@@ -72,10 +72,15 @@ class SportConfig(_Strict):
 
 
 class DisplayConfig(_Strict):
-    backend: Literal["simulator", "rgb_matrix"] = "simulator"
-    brightness: int = Field(default=80, ge=5, le=100)
+    # "hdmi": the 960x320 LCD via pygame (full screen on the Pi, a window on a desktop).
+    backend: Literal["simulator", "hdmi"] = "simulator"
+    # Degrees to turn frames for the panel; "auto" = 90 when the screen reports portrait.
+    rotation: Literal["auto", 0, 90, 180, 270] = "auto"
+    brightness: int = Field(default=100, ge=5, le=100)
+    # Team logos from ESPN's logo CDN, cached under state_dir/logos.
+    logos: bool = True
+    # How often to check whether the picture changed (it is redrawn only then).
     fps: int = Field(default=10, ge=1, le=30)
-    celebration_seconds: float = Field(default=6.0, gt=0, le=60)
 
 
 class HockeyLightingConfig(_Strict):

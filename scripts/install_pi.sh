@@ -43,7 +43,7 @@ fi
 echo "==> virtualenv"
 python3 -m venv "$DEST/.venv"
 "$DEST/.venv/bin/pip" install -q --upgrade pip
-"$DEST/.venv/bin/pip" install -q -r "$DEST/requirements.txt"
+"$DEST/.venv/bin/pip" install -q -r "$DEST/requirements-pi.txt"
 chown -R stadium:stadium "$DEST"
 
 if [[ ! -f "$ENV_FILE" ]]; then

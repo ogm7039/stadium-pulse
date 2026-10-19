@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Literal
 
-from stadium_pulse.display.framebuffer import BLACK, RGB, scale
+from stadium_pulse.lighting.colors import BLACK, RGB, scale
 
 Kind = Literal["chase", "flash", "rainbow"]
 

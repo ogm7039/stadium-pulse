@@ -147,6 +147,8 @@ def _details(status: GameStatus, raw: JSON, clock: JSON, label: str | None) -> H
     # Strength only matters while play is on; at a final it is stale.
     strength = {} if final or in_intermission else parse_situation(situation.get("situationCode"))
     return HockeyDetails(
+        home_shots=raw["homeTeam"].get("sog"),
+        away_shots=raw["awayTeam"].get("sog"),
         period=descriptor.get("number"),
         period_label=label,
         # During an intermission timeRemaining counts the intermission, not the period.

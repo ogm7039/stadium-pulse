@@ -8,9 +8,8 @@ from stadium_pulse.config import BaseballLightingConfig
 from stadium_pulse.core.clock import Clock
 from stadium_pulse.core.events import Event, RunsScored
 from stadium_pulse.core.orchestrator import GameView
-from stadium_pulse.display.framebuffer import BLACK
-from stadium_pulse.display.layouts.common import side_color
 from stadium_pulse.lighting.base import ChannelSpec, Held, LightingFrame
+from stadium_pulse.lighting.colors import BLACK, side_color
 from stadium_pulse.lighting.effects import StripEffect
 from stadium_pulse.models import BaseballDetails, Game, Side, Sport
 

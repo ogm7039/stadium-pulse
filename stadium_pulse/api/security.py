@@ -45,7 +45,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         response.headers.setdefault("Referrer-Policy", "no-referrer")
         response.headers.setdefault(
             "Content-Security-Policy",
-            "default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data:; "
+            "default-src 'self'; connect-src 'self' ws: wss:; img-src 'self' data: blob:; "
             "style-src 'self'; script-src 'self'; frame-ancestors 'none'",
         )
         return response

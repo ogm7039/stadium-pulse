@@ -57,17 +57,21 @@ def bos_at_tor(base: datetime) -> list[Game]:
               status_detail="Pregame", home_score=0, away_score=0)
     )
     p1 = {"period": 1, "period_label": "1st", "in_intermission": False, "clock_running": True}
-    tl.step("Puck drop", status=LIVE, details={**p1, "clock": "20:00", "home_skaters": 5, "away_skaters": 5})
-    tl.step("P1 clock runs", details={"clock": "14:32"})
-    tl.step("BOS goal (confirmed)", details={"clock": "11:05"}, play=_goal(gid, 1, a, 1, "Wrist shot"))
-    tl.step("TOR power play", details={"clock": "06:40", "home_skaters": 5, "away_skaters": 4})
+    tl.step("Puck drop", status=LIVE, details={**p1, "clock": "20:00", "home_skaters": 5, "away_skaters": 5,
+                                                "away_shots": 0, "home_shots": 0})
+    tl.step("P1 clock runs", details={"clock": "14:32", "away_shots": 4, "home_shots": 3})
+    tl.step("BOS goal (confirmed)", details={"clock": "11:05", "away_shots": 6},
+            play=_goal(gid, 1, a, 1, "Wrist shot"))
+    tl.step("TOR power play", details={"clock": "06:40", "home_skaters": 5, "away_skaters": 4,
+                                       "home_shots": 7})
     tl.step("1st intermission", status=GameStatus.BREAK,
             details={"clock": "00:00", "clock_running": False, "in_intermission": True,
                      "home_skaters": 5, "away_skaters": 5})
     tl.step("Start of 2nd", status=LIVE,
             details={"period": 2, "period_label": "2nd", "clock": "20:00",
                      "clock_running": True, "in_intermission": False})
-    tl.step("TOR score update, play details lag", details={"clock": "12:10"}, home_score=1)
+    tl.step("TOR score update, play details lag", details={"clock": "12:10", "away_shots": 14,
+                                                                 "home_shots": 15}, home_score=1)
     tl.step("TOR goal details arrive", details={"clock": "11:58"},
             play=_goal(gid, 2, h, 2, "Deflection"), add_play_points=False)
     tl.step("Partial data (clock/period missing)", details={"clock": None, "period": None, "period_label": None})
@@ -78,7 +82,8 @@ def bos_at_tor(base: datetime) -> list[Game]:
     tl.step("Start of 3rd", status=LIVE,
             details={"period": 3, "period_label": "3rd", "clock": "20:00",
                      "clock_running": True, "in_intermission": False})
-    tl.step("TOR pulls goalie", details={"clock": "02:40", "home_skaters": 6, "home_empty_net": True})
+    tl.step("TOR pulls goalie", details={"clock": "02:40", "home_skaters": 6, "home_empty_net": True,
+                                         "away_shots": 27, "home_shots": 33})
     tl.step("BOS empty-net goal", details={"clock": "01:12"}, play=_goal(gid, 4, a, 3, "Empty net"))
     tl.step("Final", status=GameStatus.FINAL,
             details={"clock": "00:00", "clock_running": False, "home_skaters": None,

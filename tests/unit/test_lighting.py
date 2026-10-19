@@ -6,7 +6,7 @@ from stadium_pulse.config import BaseballLightingConfig, FootballLightingConfig
 from stadium_pulse.core.clock import ManualClock
 from stadium_pulse.core.events import FieldGoalScored, GoalScored, RunsScored, TouchdownScored
 from stadium_pulse.core.orchestrator import GameView
-from stadium_pulse.display.framebuffer import BLACK, FIELD_GREEN, WHITE, YELLOW
+from stadium_pulse.lighting.colors import BLACK, FIELD_GREEN, WHITE, YELLOW
 from stadium_pulse.lighting.base import LightingController, LightingError, LightingFrame
 from stadium_pulse.lighting.baseball import BaseballLighting
 from stadium_pulse.lighting.football import FootballLighting

@@ -1,7 +1,8 @@
 # Stadium Pulse
 
-Software for a family of Raspberry Pi sports scoreboards: a 64×32 RGB LED matrix plus
-sport-specific lights.
+Software for a family of Raspberry Pi sports scoreboards: a 960×320 LCD bar showing a
+clean, broadcast-style score bug, plus sport-specific lights. The screen never flashes;
+the lights do the celebrating.
 
 | Edition | Lights |
 |---------|--------|
@@ -10,7 +11,7 @@ sport-specific lights.
 | **Baseball** (MLB) | one lamp per base + a home-run strip |
 
 All three run the same code. A YAML file picks the edition. Everything runs on an
-ordinary computer with **simulated games, a virtual matrix and virtual lights**, with no
+ordinary computer with **simulated games, a virtual screen and virtual lights**, with no
 hardware and no internet needed.
 
 ## Quick start
@@ -38,7 +39,7 @@ Other commands:
 ```bash
 .venv/bin/pytest                                         # full test suite (no network/hardware)
 .venv/bin/python -m stadium_pulse --config X.yaml --check  # validate a config
-.venv/bin/python scripts/preview_frames.py mlb             # print matrix frames as ASCII
+.venv/bin/python scripts/preview_frames.py mlb --sheet     # render frames to PNGs in var/preview/
 ```
 
 ## How it chooses a game
@@ -78,7 +79,7 @@ providers (mock, live MLB/NHL/NFL)        sports/<sport>/rules.py
 core/orchestrator.GameService ──► core/state_monitor.GameTracker ──► EventBus
   selection · polling · retries      baseline · dedupe · confirmed/inferred      │
         │ GameView                                                                │
-        ├──────────────► display/ (renderer → FrameBuffer → sink) ◄───────────────┤
+        ├──────────────► display/ (board → render → image → sink) ◄───────────────┤
         ├──────────────► lighting/ (director → LightingFrame → output) ◄──────────┘
         └──────────────► api/ (REST + WebSocket) → web/ (browser UI)
 ```
@@ -89,7 +90,7 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
 | `providers/` | `GameProvider` interface, the deterministic mock provider with scripted games, and live providers (`mlb/`: MLB Stats API, `nhl/`: NHL web API, `nfl/`: ESPN). |
 | `core/` | Game selection, polling, retry/backoff, freshness, event detection, event bus, persistence. No sport parsing, no hardware. |
 | `sports/` | Per-sport event rules and football field math. |
-| `display/` | Pure-Python 64×32 renderer, fonts, layouts, celebrations. `DisplaySink` implementations. |
+| `display/` | `board.py` decides what to show, `render.py` draws it at 960×320 (Pillow, bundled Barlow font), `logos.py` caches ESPN team logos. `DisplaySink` implementations: browser simulator, HDMI (pygame). |
 | `lighting/` | Per-edition directors (sport behavior) and `LightingOutput` backends (hardware). |
 | `services/` | Composition root (`runtime.py`), settings, simulation, WebSocket fan-out. |
 | `api/`, `web/` | FastAPI routes, security middleware, vanilla JS UI. |
@@ -100,10 +101,10 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
   celebrates goals that already happened.
 - After a data outage longer than `stale_after_seconds`, the tracker **re-syncs**
   instead of celebrating goals it missed.
-- Scores are reconciled with provider scoring plays. A play with an ID is **confirmed**.
-  A score change with no play yet is celebrated right away as **inferred**. When the
-  play shows up later, it does not trigger a second celebration. Implausible jumps
-  (e.g. +5 goals) only update the score.
+- The lights celebrate as soon as a polled score goes up, like a stadium horn. A score
+  that goes back down (a goal called back) just updates quietly. For MLB, scoring plays
+  also confirm runs and flag home runs, and a late confirmation never celebrates twice.
+  Implausible jumps (e.g. +5 goals) only update the score.
 - Fields that go missing are ignored, not treated as a change. Lights hold the last
   known value for `hold_unknown_seconds`, then go dark.
 
@@ -113,12 +114,12 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
 |--------|------|-------|
 | GET | `/api/health` | liveness, task state, data freshness, last errors |
 | GET | `/api/status` | everything the UI shows |
-| GET | `/api/display/frame` | current frame (base64 RGB, simulator only) |
+| GET | `/api/display/frame` | current frame (base64 PNG, simulator only) |
 | PUT | `/api/selection` | `{"mode":"auto"}` or `{"mode":"manual","sport":"nhl","game_id":"…"}` |
 | GET/PUT | `/api/settings` | favorites, brightness, orientation, durations |
 | POST | `/api/lighting/effect`, `/api/lighting/reset`, `/api/display/message` | test effects |
 | POST | `/api/sim/advance`, `/reset`, `/outage`, `/autoplay` | simulation control |
-| WS | `/ws` | pushes state JSON, lighting frames, events and binary matrix frames |
+| WS | `/ws` | pushes state JSON, lighting frames, events and binary PNG screen frames |
 
 Write requests must be `application/json` (blocks cross-site form posts). They also need
 `X-Admin-Token` when a token is configured.
@@ -141,10 +142,11 @@ and shuts down gracefully. Logs: `journalctl -u stadium-pulse -f`. Health:
 
 ## Status and limitations
 
-- ✅ Mock data, game selection, virtual matrix, virtual lights, event detection, web UI, tests.
+- ✅ Mock data, game selection, virtual screen, virtual lights, event detection, web UI, tests.
+- ✅ **960×320 LCD scoreboard** (team rows with logos, per-sport panel) rendered with Pillow; `display.backend: hdmi` shows it full screen via pygame. Not yet run on a Pi or the panel.
 - ✅ **Live MLB** (`provider: live` for `mlb`) from the MLB Stats API, tested against saved real responses.
 - ✅ **Live NHL** (`provider: live` for `nhl`) from the NHL web API, score only. Live-game details (strength, intermission clock) are not yet checked against a real live game.
 - ✅ **Live NFL** (`provider: live` for `nfl`) from ESPN's site API, score only. The live down/distance/field position block is not yet checked against a real live game. See [docs/data-providers.md](docs/data-providers.md).
-- ⏳ **Physical matrix and lighting drivers**: explicit placeholders that fail clearly.
+- ⏳ **Lighting drivers** (GPIO, serial): explicit placeholders that fail clearly.
   See [docs/hardware.md](docs/hardware.md).
 - Football coordinates and strip mapping: [docs/football-field.md](docs/football-field.md).

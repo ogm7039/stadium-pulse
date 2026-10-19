@@ -1,9 +1,8 @@
 "use strict";
 
-// Stadium Pulse web UI. Plain JS: the server renders every matrix frame; this
-// page only paints pixels, shows state and sends commands.
+// Stadium Pulse web UI. Plain JS: the server renders every screen frame (PNG);
+// this page only shows it, shows state and sends commands.
 
-const W = 64, H = 32;
 const $ = (id) => document.getElementById(id);
 const TOKEN_KEY = "stadium-pulse-token";
 
@@ -58,35 +57,21 @@ const fmtTime = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "num
 const fmtStart = (iso) => new Date(iso).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
 const sideTeam = (game, side) => game ? (side === "home" ? game.home : game.away) : null;
 
-// ----------------------------------------------------------------- matrix --
-const matrix = $("matrix");
-const mctx = matrix.getContext("2d");
-let lastFrame = new Uint8Array(W * H * 3);
+// ----------------------------------------------------------------- screen --
+let frameUrl = null;
+
+function showFrame(png) {
+  const url = URL.createObjectURL(new Blob([png], { type: "image/png" }));
+  $("screen").src = url;
+  if (frameUrl) URL.revokeObjectURL(frameUrl);
+  frameUrl = url;
+}
 
 function sizeCanvas(canvas, cssHeightFromWidth) {
   const dpr = window.devicePixelRatio || 1;
   const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
   const h = Math.max(1, Math.round(cssHeightFromWidth(canvas.clientWidth) * dpr));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-}
-
-function drawMatrix(bytes) {
-  lastFrame = bytes;
-  sizeCanvas(matrix, (w) => w / 2);
-  const cell = matrix.width / W;
-  const r = cell * 0.42;
-  mctx.fillStyle = "#050607";
-  mctx.fillRect(0, 0, matrix.width, matrix.height);
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const i = (y * W + x) * 3;
-      const red = bytes[i], green = bytes[i + 1], blue = bytes[i + 2];
-      mctx.fillStyle = (red | green | blue) ? `rgb(${red},${green},${blue})` : "#15181d";
-      mctx.beginPath();
-      mctx.arc((x + 0.5) * cell, (y + 0.5) * cell, r, 0, Math.PI * 2);
-      mctx.fill();
-    }
-  }
 }
 
 // ----------------------------------------------------------------- lights --
@@ -318,7 +303,6 @@ function renderSettings(force = false) {
   $("brightness-out").textContent = `${s.brightness}%`;
   $("football-orientation").value = s.football_orientation;
   $("goal-light").value = s.goal_light_seconds;
-  $("celebration").value = s.celebration_seconds;
 }
 
 // ------------------------------------------------------------------ header --
@@ -354,7 +338,7 @@ function connect() {
   ws.onopen = () => { retry = 0; setConn(true); };
   ws.onclose = () => { setConn(false); setTimeout(connect, Math.min(10000, 500 * 2 ** retry++)); };
   ws.onmessage = (msg) => {
-    if (msg.data instanceof ArrayBuffer) { drawMatrix(new Uint8Array(msg.data)); return; }
+    if (msg.data instanceof ArrayBuffer) { showFrame(msg.data); return; }
     const m = JSON.parse(msg.data);
     if (m.type === "state") { state = m.data; renderAll(); }
     else if (m.type === "lighting") drawLighting(m.data);
@@ -409,7 +393,6 @@ $("settings-form").addEventListener("submit", (e) => {
     brightness: Number($("brightness").value),
     football_orientation: $("football-orientation").value,
     goal_light_seconds: Number($("goal-light").value),
-    celebration_seconds: Number($("celebration").value),
   }).then((s) => { state.settings = s; document.activeElement.blur(); renderSettings(true); }), "Settings saved");
 });
 $("settings-reset").addEventListener("click", () =>
@@ -422,6 +405,5 @@ $("token-form").addEventListener("submit", (e) => {
   toast("Token saved – try again");
 });
 
-window.addEventListener("resize", () => { drawMatrix(lastFrame); drawLighting(lastLighting); });
-drawMatrix(lastFrame);
+window.addEventListener("resize", () => drawLighting(lastLighting));
 connect();

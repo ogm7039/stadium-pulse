@@ -1,39 +1,50 @@
 # Hardware plan and integration points
 
-> **Status:** none of the physical drivers are implemented yet. Selecting a
-> hardware backend in the config fails at startup with a clear error. Nothing below
-> has been tested on a real Pi.
+> **Status:** the HDMI display output is written but untested on hardware; the lighting
+> drivers are not implemented (selecting them fails at startup with a clear error).
+> Nothing below has been tested on a real Pi.
 
 ## Recommended parts (cost-focused)
 
 | Part | Notes |
 |------|-------|
-| **Raspberry Pi Zero 2 W** | Cheapest Pi with Wi-Fi that handles the HUB75 matrix library. A Pi 3B+/4 also works. |
-| **Adafruit RGB Matrix Bonnet** (#3211) | Connects the Pi to the HUB75 panel and supplies its power. |
-| **64×32 RGB LED matrix** (e.g. Adafruit #2279) | The display. |
-| **5 V 4 A+ power supply** | The panel draws a lot of current at full white. |
-| **ESP32 dev board** (football/baseball strips) | Drives the WS2812 strips (see below). |
+| **Raspberry Pi Zero 2 W** | Cheapest Pi with Wi-Fi; has a mini-HDMI port. A Pi 3B+/4/5 also works. |
+| **TekGroAml 4.58" 320×960 IPS LCD** with its HDMI controller board | The display, mounted landscape (960×320). Powered over USB 5 V (>1 A). |
+| **Mini-HDMI to (mini-)HDMI cable** | Match the controller board's connector. |
+| **5 V supply** for the Pi, the screen and the lamps/strips | Size it for the LED strips at full white. |
+| **ESP32 dev board** (football/baseball strips) | Optional; see Lighting below. |
 
-**Pi 5 caveat:** the hzeller `rpi-rgb-led-matrix` library does not support the Pi 5's
-RP1 chip. A Pi 5 would need Adafruit's *Piomatter* library instead. Both fit behind
-the same `DisplaySink` interface.
+The display moved from a 64×32 HUB75 LED matrix to this LCD in Oct 2026 (it fits the
+owner's frame). With HDMI there is no matrix bonnet, no hzeller library and no Pi 5
+restriction.
 
 ## Display: `DisplaySink`
 
 [`stadium_pulse/display/base.py`](../stadium_pulse/display/base.py)
 
-The renderer builds a complete 64×32 `FrameBuffer` (plain RGB bytes). A sink only has to
-copy that frame onto the hardware:
+The renderer draws a complete 960×320 RGB image (Pillow) and redraws only when what
+it shows changes. A sink only has to put that image on a screen:
 
-- `SimulatorSink`: sends frames to the browser. Implemented.
-- `RgbMatrixSink` ([`display/rgb_matrix.py`](../stadium_pulse/display/rgb_matrix.py)): placeholder.
-  The plan is `RGBMatrix(options)` with `hardware_mapping="adafruit-hat"`, `rows=32`,
-  `cols=64`, then `SetPixel` into an offscreen canvas and `SwapOnVSync`.
-  The `rgbmatrix` import must stay inside that module.
+- `SimulatorSink`: sends PNG frames to the browser. Implemented.
+- `HdmiSink` ([`display/hdmi.py`](../stadium_pulse/display/hdmi.py), `display.backend: hdmi`):
+  full screen through pygame/SDL. On a Pi without a desktop, SDL uses its kmsdrm driver.
+  On a desktop it opens a window, which is handy for testing. Frames are rotated for
+  the portrait panel: `display.rotation: auto` (90° when the screen reports portrait),
+  or 0/90/180/270 if the picture comes out sideways or upside down. Checked offscreen
+  on macOS; **not yet run on a Pi or the panel**.
 
-Things to check on hardware: refresh flicker (`gpio_slowdown` on a Zero 2 W),
-brightness, and whether the service must run as root (the library needs it).
-On-board audio must be disabled.
+Things to check on hardware:
+
+- **Does the panel come up at 320×960 on its own?** These bar screens sometimes need a
+  custom mode in `/boot/firmware/config.txt` (`hdmi_timings=` or a
+  `video=HDMI-A-1:320x960@60` kernel argument). Check what the seller provides.
+- Whether pygame's kmsdrm driver works as the service user (the unit grants the `video`
+  and `render` groups), and that the console cursor and login prompt stay hidden. Use
+  64-bit Raspberry Pi OS Lite, which pygame ships ready-made wheels for.
+- Backlight brightness: the panel is 700 nits. Software `brightness` only darkens the
+  image, so the board's own control (if any) is the better way to dim it.
+- CPU use of a redraw on a Zero 2 W (expected well under a second; redraws happen at
+  most every few seconds).
 
 ## Lighting: `LightingOutput`
 
@@ -50,16 +61,17 @@ RGB strips. An output only has to display that frame.
 
 Planned outputs:
 
-- **`gpio`**: lamps on spare GPIO pins through a relay or MOSFET board
-  (`gpiozero.OutputDevice`). Hockey goal lamps and baseball base lamps fit here.
-  Check which pins the matrix bonnet leaves free.
-- **`serial`** (recommended for strips): an ESP32 over USB serial receiving
-  `LightingFrame.to_json()` lines and driving the WS2812 strips (and optionally the lamps).
-  Driving WS2812 strips straight from the Pi is likely to clash with the matrix driver,
-  which uses the same PWM/timing hardware.
+- **`gpio`**: lamps on GPIO pins through a relay or MOSFET board
+  (`gpiozero.OutputDevice`). Hockey goal lamps and baseball base lamps fit here. With the
+  HDMI screen, every GPIO pin is free.
+- **`serial`**: an ESP32 over USB serial receiving `LightingFrame.to_json()` lines and
+  driving the WS2812 strips (and optionally the lamps). This was the plan because the
+  HUB75 matrix driver clashed with WS2812 timing. With the HDMI screen that clash is gone,
+  so driving the strips straight from the Pi (SPI or PWM, e.g. `rpi_ws281x`) is worth
+  reconsidering. It is cheaper but untested.
 
 ## Things that must be validated on the Pi
 
 - systemd start-up on boot, restart after a crash, and clean shutdown (display cleared, lights off).
-- CPU usage of the 10 fps output loop on a Zero 2 W. It only redraws on change, but measure it.
+- CPU usage of the output loop on a Zero 2 W. It checks 10 times a second but only redraws on change; measure it.
 - GPIO behavior (macOS development tells us nothing about it).

@@ -21,7 +21,8 @@ from stadium_pulse.core.orchestrator import GameService, GameView
 from stadium_pulse.core.persistence import JsonStore
 from stadium_pulse.display.base import DisplayController, DisplaySink
 from stadium_pulse.display.browser_simulator import SimulatorSink
-from stadium_pulse.display.layouts.common import RenderSettings
+from stadium_pulse.display.logos import LogoStore
+from stadium_pulse.display.board import RenderSettings
 from stadium_pulse.lighting.base import LightingController, LightingDirector, LightingFrame, LightingOutput
 from stadium_pulse.lighting.baseball import BaseballLighting
 from stadium_pulse.lighting.football import FootballLighting
@@ -66,9 +67,9 @@ def build_providers(config: AppConfig, clock: Clock) -> dict[Sport, GameProvider
 def build_display_sink(config: AppConfig) -> DisplaySink:
     if config.display.backend == "simulator":
         return SimulatorSink()
-    from stadium_pulse.display.rgb_matrix import RgbMatrixSink  # hardware import stays lazy
+    from stadium_pulse.display.hdmi import HdmiSink  # pygame is imported lazily inside
 
-    return RgbMatrixSink()
+    return HdmiSink(rotation=config.display.rotation)
 
 
 def build_lighting_output(config: AppConfig) -> LightingOutput:
@@ -109,12 +110,15 @@ class Runtime:
         self.tz: tzinfo | None = ZoneInfo(config.device.timezone) if config.device.timezone else None
 
         self.display_sink = build_display_sink(config)
+        self.logos = LogoStore(state_dir / "logos", self.clock) if config.display.logos else None
+        logos = self.logos
         self.display = DisplayController(
             self.display_sink,
             self.clock,
             settings=self._render_settings,
             brightness=lambda: self.settings.current.brightness,
-            celebration_seconds=lambda: self.settings.current.celebration_seconds,
+            logos=logos.get if logos else None,
+            logos_version=(lambda: logos.version) if logos else (lambda: None),
         )
         self.lighting = LightingController(self._build_director(), build_lighting_output(config),
                                            self.clock)
@@ -144,6 +148,8 @@ class Runtime:
         ]
         if self.simulation.enabled:
             self._tasks.append(asyncio.create_task(self.simulation.run_autoplay(), name="autoplay"))
+        if self.logos is not None:
+            self._tasks.append(asyncio.create_task(self._logo_loop(), name="logos"))
 
     async def stop(self) -> None:
         log.info("shutting down")
@@ -158,6 +164,8 @@ class Runtime:
         for provider in self.providers.values():
             with contextlib.suppress(Exception):
                 await provider.close()
+        if self.logos is not None:
+            await self.logos.close()
         await self.display_sink.close()
         await self.lighting.output.close()
 
@@ -240,12 +248,22 @@ class Runtime:
         self.publish_state()
 
     def _on_event(self, event: Event) -> None:
-        self.display.on_event(event)
         self.lighting.director.on_event(event)
         self.hub.publish({"type": "event", "data": event.model_dump(mode="json")})
 
     def _publish_lighting(self, frame: LightingFrame) -> None:
         self.hub.publish({"type": "lighting", "data": frame.to_json()})
+
+    async def _logo_loop(self) -> None:
+        assert self.logos is not None
+        while True:
+            try:
+                await self.logos.fetch_wanted()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.exception("logo download error")
+            await asyncio.sleep(5)
 
     async def _output_loop(self) -> None:
         period = 1 / self.config.display.fps

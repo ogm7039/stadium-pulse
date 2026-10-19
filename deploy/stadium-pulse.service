@@ -11,6 +11,8 @@ After=network-online.target time-sync.target
 Type=simple
 User=stadium
 Group=stadium
+# Direct screen access for the HDMI display (SDL kmsdrm).
+SupplementaryGroups=video render
 WorkingDirectory=/opt/stadium-pulse
 EnvironmentFile=/etc/stadium-pulse.env
 # StateDirectory creates /var/lib/stadium-pulse owned by the service user.
@@ -26,8 +28,7 @@ TimeoutStopSec=20
 # Exit code 2 = invalid configuration; restarting will not fix it.
 RestartPreventExitStatus=2
 
-# Hardening (relax when a hardware driver needs device access; the HUB75
-# matrix library in particular may need to run as root).
+# Hardening (relax if a hardware driver needs more device access).
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

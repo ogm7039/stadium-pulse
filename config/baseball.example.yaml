@@ -1,4 +1,4 @@
-# Baseball edition: 64x32 matrix + one lamp per base + a home-run strip.
+# Baseball edition: 960x320 LCD + one lamp per base + a home-run strip.
 device:
   name: Baseball Scoreboard
   edition: baseball
@@ -13,7 +13,9 @@ sports:
     favorite_teams: [NE]
 
 display:
-  backend: simulator
+  backend: simulator   # or hdmi: the LCD, full screen on the Pi (a window on a desktop)
+  rotation: auto       # hdmi only: 0/90/180/270 if the picture is sideways or upside down
+  logos: true          # team logos from ESPN, cached under state_dir/logos
 
 lighting:
   backend: simulator

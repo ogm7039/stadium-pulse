@@ -1,7 +1,8 @@
-# Runtime dependencies. Hardware libraries (rgbmatrix, GPIO) are intentionally
-# NOT listed here; see requirements-pi.txt once physical drivers exist.
+# Runtime dependencies. Libraries that only matter on the Pi (pygame for the
+# HDMI screen, GPIO) live in requirements-pi.txt.
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
 pydantic>=2.7,<3.0
 httpx>=0.27,<1.0
 PyYAML>=6.0,<7.0
+Pillow>=10.0,<12.0

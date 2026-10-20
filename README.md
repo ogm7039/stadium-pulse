@@ -145,8 +145,8 @@ and shuts down gracefully. Logs: `journalctl -u stadium-pulse -f`. Health:
 - ✅ Mock data, game selection, virtual screen, virtual lights, event detection, web UI, tests.
 - ✅ **960×320 LCD scoreboard** (team rows with logos, per-sport panel) rendered with Pillow; `display.backend: hdmi` shows it full screen via pygame. Not yet run on a Pi or the panel.
 - ✅ **Live MLB** (`provider: live` for `mlb`) from the MLB Stats API, tested against saved real responses.
-- ✅ **Live NHL** (`provider: live` for `nhl`) from the NHL web API, score only. Live-game details (strength, intermission clock) are not yet checked against a real live game.
-- ✅ **Live NFL** (`provider: live` for `nfl`) from ESPN's site API, score only. The live down/distance/field position block is not yet checked against a real live game. See [docs/data-providers.md](docs/data-providers.md).
+- ✅ **Live NHL** (`provider: live` for `nhl`) from the NHL web API, score only. Verified against recorded live games (power plays, empty net, intermissions).
+- ✅ **Live NFL** (`provider: live` for `nfl`) from ESPN's site API, score only. Verified against a recorded live game (drives, kickoffs, halftime). See [docs/data-providers.md](docs/data-providers.md).
 - ⏳ **Lighting drivers** (GPIO, serial): explicit placeholders that fail clearly.
   See [docs/hardware.md](docs/hardware.md).
 - Football coordinates and strip mapping: [docs/football-field.md](docs/football-field.md).

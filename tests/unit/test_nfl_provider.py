@@ -58,51 +58,60 @@ def test_team_colours_come_from_espn() -> None:
     assert game.home.primary_color == "#204E32" and game.home.secondary_color == "#FFB612"
 
 
-def _live(situation: dict[str, Any] | None, name: str = "STATUS_IN_PROGRESS") -> dict[str, Any]:
-    """The real GB final edited into a live game.
+# Live scoreboards recorded during Monday Night Football, 19 Oct 2026
+# (WSH @ SF; ESPN team ids 28 = WSH away, 25 = SF home).
 
-    Stand-in until live scoreboards are recorded; the situation fields follow
-    the ones ESPN's core API returns for this game.
-    """
-    payload = copy.deepcopy(load("scoreboard_week.json"))
-    event = next(e for e in payload["events"] if e["id"] == "401873007")
-    event["status"].update({"period": 3, "displayClock": "7:12", "clock": 432.0})
-    event["status"]["type"].update({"name": name, "state": "in", "completed": False,
-                                    "shortDetail": "7:12 - 3rd"})
-    if situation is not None:
-        event["competitions"][0]["situation"] = situation
-    return payload
+def live(name: str) -> Any:
+    game = find_event(load(name), MNF, NOW)
+    assert game is not None
+    return game
 
 
-def test_live_situation() -> None:
-    payload = _live({"down": 2, "distance": 7, "possession": "6", "possessionText": "GB 35",
-                     "shortDownDistanceText": "2nd & 7", "isRedZone": False,
-                     "lastPlay": {"text": "Dak Prescott pass short right for 3 yards"}})
-    game = find_event(payload, "401873007", NOW)
+def test_live_drive() -> None:
+    game = live("scoreboard_live_drive.json")
     d = game.details
-    assert game.status is GameStatus.IN_PROGRESS
+    assert game.status is GameStatus.IN_PROGRESS and (game.away_score, game.home_score) == (3, 13)
     assert (d.quarter, d.clock, d.possession, d.down, d.yards_to_go, d.goal_to_go) == \
-        (3, "7:12", "away", 2, 7, False)
-    assert d.ball_yards_from_home_goal == 35.0  # on the home (GB) 35, DAL driving toward 0
-    assert d.red_zone is False and d.in_halftime is False
-    assert d.last_play.startswith("Dak Prescott")
+        (2, "11:03", "home", 1, 10, False)
+    # "WSH 44": the WSH (away) 44-yard line = 56 yards from the SF (home) goal line.
+    # ESPN's own situation.yardLine agrees (same home-goal-line convention).
+    assert d.ball_yards_from_home_goal == 56.0
+    raw = load("scoreboard_live_drive.json")["events"][0]["competitions"][0]["situation"]
+    assert raw["yardLine"] == 56 and d.red_zone is False and d.last_play
 
 
-def test_goal_to_go_and_odd_downs() -> None:
-    goal = find_event(_live({"down": 1, "distance": 4, "possession": "9", "possessionText": "DAL 4",
-                             "shortDownDistanceText": "1st & Goal", "isRedZone": True}),
-                      "401873007", NOW)
-    assert goal.details.goal_to_go is True and goal.details.ball_yards_from_home_goal == 96.0
-    kickoff = find_event(_live({"down": -1, "distance": 0, "possession": "9", "possessionText": "GB 35"}),
-                         "401873007", NOW)
-    assert kickoff.details.down is None and kickoff.details.yards_to_go is None
+def test_live_midfield() -> None:
+    d = live("scoreboard_live_midfield.json").details
+    assert (d.possession, d.down, d.yards_to_go, d.ball_yards_from_home_goal) == ("away", 2, 1, 50.0)
 
 
-def test_live_without_situation_is_unknown_field_state() -> None:
-    game = find_event(_live(None, "STATUS_HALFTIME"), "401873007", NOW)
+def test_kickoff_has_no_down_and_no_red_zone() -> None:
+    # During kickoffs/tries ESPN sends down -1, no possession or spot text, and
+    # isRedZone true; none of that is a real field state.
+    raw = load("scoreboard_live_kickoff.json")["events"][0]["competitions"][0]["situation"]
+    assert (raw["down"], raw["isRedZone"]) == (-1, True)
+    d = live("scoreboard_live_kickoff.json").details
+    assert d.down is None and d.yards_to_go is None and d.possession is None
+    assert d.ball_yards_from_home_goal is None and d.red_zone is None
+
+
+def test_halftime_drops_the_stale_situation() -> None:
+    game = live("scoreboard_live_halftime.json")
     d = game.details
-    assert game.status is GameStatus.BREAK and d.in_halftime is True
-    assert d.possession is None and d.down is None and d.ball_yards_from_home_goal is None
+    assert game.status is GameStatus.BREAK and game.status_detail == "Halftime"
+    assert d.in_halftime is True
+    # ESPN leaves "1st & 11" behind at halftime; it is not shown or used.
+    assert d.down is None and d.possession is None and d.ball_yards_from_home_goal is None
+
+
+def test_goal_to_go_text() -> None:
+    # Not seen live yet: the recorded drive with ESPN's goal-to-go wording swapped in.
+    payload = copy.deepcopy(load("scoreboard_live_drive.json"))
+    situation = payload["events"][0]["competitions"][0]["situation"]
+    situation.update({"down": 1, "distance": 4, "possessionText": "WSH 4",
+                      "shortDownDistanceText": "1st & Goal", "isRedZone": True})
+    d = find_event(payload, MNF, NOW).details
+    assert d.goal_to_go is True and d.red_zone is True and d.ball_yards_from_home_goal == 96.0
 
 
 GB = Team(id="9", abbreviation="GB", name="Green Bay Packers")

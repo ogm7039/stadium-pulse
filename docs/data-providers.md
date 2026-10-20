@@ -106,10 +106,23 @@ Verified against real responses (Oct 2026, `tests/fixtures/nhl/`):
 - **Names/colours:** full name = `placeName` + `commonName`. There are no colours in the
   API; `providers/nhl/teams.py` maps all 32 team ids (Utah Mammoth = 68).
 
-Not verified yet: the **live** landing. That covers where `situation` appears and
-whether it is present at even strength, what `clock.timeRemaining` holds during
-intermissions, and update latency. Until then the parser leaves strength unknown when
-`situation` is missing and hides the clock during intermissions.
+**Live landing, verified on 19 Oct 2026** (77 snapshots from four games; samples in
+`tests/fixtures/nhl/landing_live_*.json`):
+
+- `situation` (`situationCode`, per-team `situationDescriptions` such as `["PP"]` or
+  `["EN"]`, and the penalty time left) appears **only** for special situations: power
+  plays (1451/1541), 4-on-4 (1441) and pulled goalies (0651). It is absent at 5-on-5. The
+  parser still treats "absent" as unknown, because 3-on-3 overtime has no block either,
+  so absence does not prove 5-on-5. The screen shows nothing extra in both cases.
+- During intermissions `gameState` stays LIVE, `clock.inIntermission` is true and
+  `timeRemaining` counts down the **intermission** (e.g. 08:55), so the period clock is
+  hidden. A power play carried over the break still has a `situation` block; it is hidden
+  until play resumes.
+- Late in close games `gameState` is CRIT. Finished games go FINAL, then OFF.
+- `homeTeam.sog`/`awayTeam.sog` (shots on goal) update live.
+
+Not verified yet: update latency (the recording laptop slept between bursts, so it
+captured states but not timing) and overtime/shootout while live.
 
 ## NFL: ESPN site API (live)
 
@@ -139,6 +152,19 @@ Verified against real responses (Oct 2026, `tests/fixtures/nfl/`):
   convention. `situation.yardLine` is not yet confirmed, so it is not used.
 - **Colours:** ESPN supplies `color`/`alternateColor`, so there is no static table.
 
-Not verified yet: the **live** `situation` block on the scoreboard (field names, what
-`down` holds on kickoffs and tries, whether it disappears at halftime). Until then:
-downs outside 1–4 become unknown, and no situation block means unknown field state.
+**Live scoreboard, verified on 19 Oct 2026** (29 snapshots of WSH @ SF; samples in
+`tests/fixtures/nfl/scoreboard_live_*.json`):
+
+- `competitions[0].situation` carries `down`, `distance`, `yardLine`, `possession` (ESPN
+  team id), `possessionText` ("WSH 44", or "50" at midfield), `shortDownDistanceText`,
+  `isRedZone`, `lastPlay` and timeouts. In every snapshot `situation.yardLine` matched
+  `possessionText` converted to yards from the home goal line (e.g. "WSH 44" = 56 with SF
+  at home).
+- Kickoffs and tries: `down` is -1, there is no `possession`/`possessionText`, and
+  `isRedZone` is (oddly) true. The parser treats all of that as unknown.
+- Halftime: STATUS_HALFTIME, and the block is still there with the last down in it. The
+  parser drops it at halftime.
+- In-progress `shortDetail` reads "11:03 - 2nd".
+
+Not verified yet: update latency (the recording laptop slept between bursts) and a
+goal-to-go situation, whose wording ("1st & Goal") is assumed.

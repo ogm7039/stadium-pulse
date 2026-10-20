@@ -342,3 +342,10 @@ def test_rows_fill_the_height_and_logos_sit_on_the_team_colour() -> None:
     # Away row: logo box x 28..148, y 20..140 (no white tile behind it).
     assert image.getpixel((88, 80)) == (255, 0, 0)  # opaque part of the logo
     assert image.getpixel((32, 24)) == (12, 35, 64)  # transparent part shows the row colour
+
+
+def test_similar_reds_split_apart() -> None:
+    # Real ESPN colours from Monday Night Football: burgundy WSH vs red SF.
+    wsh = Team(id="28", abbreviation="WSH", name="WSH", primary_color="#5A1414", secondary_color="#FFB612")
+    sf = Team(id="25", abbreviation="SF", name="SF", primary_color="#AA0000", secondary_color="#B3995D")
+    assert matchup_fills(wsh, sf) == ((0x5A, 0x14, 0x14), (0xB3, 0x99, 0x5D))  # SF goes gold

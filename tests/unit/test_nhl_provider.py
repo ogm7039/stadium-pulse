@@ -3,7 +3,6 @@ mock transport. No network."""
 
 from __future__ import annotations
 
-import copy
 import json
 from datetime import UTC, datetime
 from pathlib import Path
@@ -75,44 +74,48 @@ def test_finals(name: str, detail: str, period: int, label: str, score: tuple[in
     assert d.home_skaters is None and d.away_empty_net is None
 
 
-def _as_live(clock: dict[str, Any], situation_code: str | None = None) -> dict[str, Any]:
-    """A real final landing edited into a live one.
+# Live landings recorded during real games on 19 Oct 2026 (ANA @ NYR, COL @ PHI,
+# SJS @ TOR). The API only sends ``situation`` for special situations.
 
-    Stand-in until live landings are recorded; field names follow what the
-    API uses in schedule/score responses during games.
-    """
-    payload = copy.deepcopy(load("landing_final.json"))
-    payload["gameState"] = "LIVE"
-    payload["periodDescriptor"] = {"number": 2, "periodType": "REG", "maxRegulationPeriods": 3}
-    payload["clock"] = clock
-    if situation_code:
-        payload["situation"] = {"situationCode": situation_code}
-    return payload
-
-
-def test_live_power_play() -> None:
-    game = parse_landing(_as_live({"timeRemaining": "12:41", "secondsRemaining": 761,
-                                   "running": True, "inIntermission": False}, "1451"), NOW)
+@pytest.mark.parametrize(("name", "skaters", "empty_nets"), [
+    ("landing_live_home_pp.json", (4, 5), (False, False)),  # situationCode 1451
+    ("landing_live_away_pp.json", (5, 4), (False, False)),  # 1541
+    ("landing_live_4on4.json", (4, 4), (False, False)),  # 1441
+    ("landing_live_empty_net.json", (6, 5), (True, False)),  # 0651, late 3rd (CRIT)
+])
+def test_live_strength(name: str, skaters: tuple[int, int], empty_nets: tuple[bool, bool]) -> None:
+    game = landing(name)
     d = game.details
-    assert game.status is GameStatus.IN_PROGRESS and game.status_detail == "2nd 12:41"
-    assert (d.period, d.period_label, d.clock, d.clock_running) == (2, "2nd", "12:41", True)
-    assert (d.away_skaters, d.home_skaters, d.away_empty_net, d.home_empty_net) == (4, 5, False, False)
+    assert game.status is GameStatus.IN_PROGRESS
+    assert (d.away_skaters, d.home_skaters) == skaters
+    assert (d.away_empty_net, d.home_empty_net) == empty_nets
+    assert d.clock is not None and d.away_shots is not None and d.home_shots is not None
 
 
-def test_live_without_situation_leaves_strength_unknown() -> None:
-    game = parse_landing(_as_live({"timeRemaining": "05:00", "running": False,
-                                   "inIntermission": False}), NOW)
+def test_live_power_play_details() -> None:
+    game = landing("landing_live_home_pp.json")
     d = game.details
-    assert d.clock_running is False
+    assert (game.away.abbreviation, game.home.abbreviation) == ("ANA", "NYR")
+    assert (game.status_detail, d.period_label, d.clock, d.clock_running) == \
+        ("1st 17:19", "1st", "17:19", True)
+    assert (d.away_shots, d.home_shots) == (2, 1)
+
+
+def test_even_strength_has_no_situation_so_strength_stays_unknown() -> None:
+    # No ``situation`` block at 5-on-5. Absence is not proof of 5-on-5 (3-on-3
+    # overtime has none either), so strength is left unknown and nothing shows.
+    game = landing("landing_live_even.json")
+    d = game.details
+    assert game.status is GameStatus.IN_PROGRESS and d.clock == "12:04"
     assert d.home_skaters is None and d.away_skaters is None and d.home_empty_net is None
 
 
 def test_intermission_is_a_break_without_a_period_clock() -> None:
-    game = parse_landing(_as_live({"timeRemaining": "14:12", "running": True,
-                                   "inIntermission": True}, "1551"), NOW)
+    game = landing("landing_live_intermission.json")
     d = game.details
-    assert game.status is GameStatus.BREAK and game.status_detail == "2nd intermission"
-    # timeRemaining counts down the intermission here, not the period.
+    assert game.status is GameStatus.BREAK and game.status_detail == "1st intermission"
+    # The raw timeRemaining ("08:55") counts down the intermission, not the period.
+    assert load("landing_live_intermission.json")["clock"]["timeRemaining"] == "08:55"
     assert d.in_intermission is True and d.clock is None and d.home_skaters is None
 
 

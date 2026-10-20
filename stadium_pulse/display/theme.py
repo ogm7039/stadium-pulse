@@ -49,7 +49,7 @@ def distance(a: RGB, b: RGB) -> float:
 
 
 MIN_ROW_LUMINANCE = 22  # darker rows vanish into the black background
-MIN_MATCHUP_DISTANCE = 80  # closer than this and the two rows look alike
+MIN_MATCHUP_DISTANCE = 100  # closer than this and the two rows look alike (e.g. WSH vs SF)
 
 
 def _usable(color: str | None) -> RGB | None:

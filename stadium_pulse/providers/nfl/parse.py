@@ -143,7 +143,9 @@ def _details(status: GameStatus, status_raw: JSON, competition: JSON, home: Team
     final = status is GameStatus.FINAL
     period = status_raw.get("period")
     halftime = (status_raw.get("type") or {}).get("name") == "STATUS_HALFTIME"
-    situation = {} if final else competition.get("situation") or {}
+    # At a final, and at halftime (where ESPN leaves the last down behind), the
+    # situation block is stale.
+    situation = {} if final or halftime else competition.get("situation") or {}
     if not situation:
         # No situation block: field state is unknown, not "no possession".
         return FootballDetails(
@@ -167,7 +169,8 @@ def _details(status: GameStatus, status_raw: JSON, competition: JSON, home: Team
         yards_to_go=situation.get("distance") if down is not None else None,
         goal_to_go=("Goal" in short_text) if down is not None and short_text else None,
         ball_yards_from_home_goal=ball,
-        red_zone=situation.get("isRedZone"),
+        # ESPN flags kickoffs and tries (down -1) as red zone; only trust it on a real down.
+        red_zone=situation.get("isRedZone") if down is not None else None,
         in_halftime=halftime,
         last_play=last_play.get("text") if isinstance(last_play, Mapping) else None,
     )

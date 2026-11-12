@@ -1,4 +1,4 @@
-"""Screen size, colours and fonts for the 960x320 LCD scoreboard."""
+"""Screen size, colours and fonts for the 720x720 LCD scoreboard."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from PIL import ImageFont
 
 from stadium_pulse.models import Team
 
-WIDTH = 960
-HEIGHT = 320
+WIDTH = 720
+HEIGHT = 720
 
 RGB = tuple[int, int, int]
 
@@ -45,11 +45,16 @@ def luminance(c: RGB) -> float:
 
 
 def distance(a: RGB, b: RGB) -> float:
-    return sum((x - y) ** 2 for x, y in zip(a, b, strict=True)) ** 0.5
+    """How different two colours look ("redmean" weighted RGB distance): green
+    differences count most, so teal vs navy reads as different while burgundy
+    vs red does not."""
+    mean_r = (a[0] + b[0]) / 2
+    dr, dg, db = a[0] - b[0], a[1] - b[1], a[2] - b[2]
+    return ((2 + mean_r / 256) * dr * dr + 4 * dg * dg + (2 + (255 - mean_r) / 256) * db * db) ** 0.5
 
 
 MIN_ROW_LUMINANCE = 22  # darker rows vanish into the black background
-MIN_MATCHUP_DISTANCE = 100  # closer than this and the two rows look alike (e.g. WSH vs SF)
+MIN_MATCHUP_DISTANCE = 150  # closer than this the rows look alike (WSH vs SF ~137; SJS vs TOR ~160)
 
 
 def _usable(color: str | None) -> RGB | None:

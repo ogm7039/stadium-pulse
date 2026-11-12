@@ -1,6 +1,6 @@
 # Stadium Pulse
 
-Software for a family of Raspberry Pi sports scoreboards: a 960×320 LCD bar showing a
+Software for a family of Raspberry Pi sports scoreboards: a 720×720 square LCD showing a
 clean, broadcast-style score bug, plus sport-specific lights. The screen never flashes;
 the lights do the celebrating.
 
@@ -90,7 +90,7 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
 | `providers/` | `GameProvider` interface, the deterministic mock provider with scripted games, and live providers (`mlb/`: MLB Stats API, `nhl/`: NHL web API, `nfl/`: ESPN). |
 | `core/` | Game selection, polling, retry/backoff, freshness, event detection, event bus, persistence. No sport parsing, no hardware. |
 | `sports/` | Per-sport event rules and football field math. |
-| `display/` | `board.py` decides what to show, `render.py` draws it at 960×320 (Pillow, bundled Barlow font), `logos.py` caches ESPN team logos. `DisplaySink` implementations: browser simulator, HDMI (pygame). |
+| `display/` | `board.py` decides what to show, `render.py` draws it at 720×720 (Pillow, bundled Barlow font), `logos.py` caches ESPN team logos. `DisplaySink` implementations: browser simulator, HDMI (pygame). |
 | `lighting/` | Per-edition directors (sport behavior) and `LightingOutput` backends (hardware). |
 | `services/` | Composition root (`runtime.py`), settings, simulation, WebSocket fan-out. |
 | `api/`, `web/` | FastAPI routes, security middleware, vanilla JS UI. |
@@ -143,7 +143,7 @@ and shuts down gracefully. Logs: `journalctl -u stadium-pulse -f`. Health:
 ## Status and limitations
 
 - ✅ Mock data, game selection, virtual screen, virtual lights, event detection, web UI, tests.
-- ✅ **960×320 LCD scoreboard** (team rows with logos, per-sport panel) rendered with Pillow; `display.backend: hdmi` shows it full screen via pygame. Not yet run on a Pi or the panel.
+- ✅ **720×720 LCD scoreboard** (team rows with logos on top, per-sport panel below) rendered with Pillow; `display.backend: hdmi` shows it full screen via pygame. Not yet run on a Pi or the panel.
 - ✅ **Live MLB** (`provider: live` for `mlb`) from the MLB Stats API, tested against saved real responses.
 - ✅ **Live NHL** (`provider: live` for `nhl`) from the NHL web API, score only. Verified against recorded live games (power plays, empty net, intermissions).
 - ✅ **Live NFL** (`provider: live` for `nfl`) from ESPN's site API, score only. Verified against a recorded live game (drives, kickoffs, halftime). See [docs/data-providers.md](docs/data-providers.md).

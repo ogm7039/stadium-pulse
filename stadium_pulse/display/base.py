@@ -33,7 +33,7 @@ class DisplaySink(Protocol):
     name: str
 
     async def show(self, frame: Image.Image) -> None:
-        """Present a complete 960x320 RGB frame. Raise DisplayError on failure."""
+        """Present a complete 720x720 RGB frame. Raise DisplayError on failure."""
         ...
 
     async def close(self) -> None: ...

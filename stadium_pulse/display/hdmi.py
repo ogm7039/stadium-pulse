@@ -4,10 +4,11 @@ On a Pi without a desktop, SDL draws straight to the screen with its kmsdrm
 driver; on a desktop it opens a window, which is handy for testing on a Mac
 (``display.backend: hdmi``).
 
-The target panel (TekGroAml 4.58" 320x960) is portrait natively and mounted
-landscape, so frames are rotated to fit. ``display.rotation: auto`` turns
-them 90 degrees when the screen reports a portrait mode; set 90/180/270
-explicitly if the picture comes out upside down for your mounting.
+The target panel is a 720x720 square LCD, so normally no rotation is needed.
+``display.rotation: auto`` turns frames 90 degrees only if the screen reports
+a portrait mode; set 90/180/270 explicitly if the picture comes out sideways
+or upside down for your mounting. Frames are letterboxed if the screen's
+resolution differs.
 
 NOT YET TESTED ON THE PI OR THE PANEL. The panel may need custom HDMI timings
 in /boot/firmware/config.txt; see docs/hardware.md.

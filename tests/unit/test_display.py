@@ -119,7 +119,7 @@ def test_base_pixels_runner_empty_unknown() -> None:
     # Centre of second base in render.py's diamond.
     def second_base(bases: dict[str, bool] | None) -> tuple[int, int, int]:
         image = render_board(board(mlb(bases=bases)))
-        return image.getpixel((690, 132))
+        return image.getpixel((230, 472))  # centre of second base
 
     assert second_base({"first": False, "second": True, "third": False}) == LIGHT
     assert second_base({"first": False, "second": False, "third": False}) == DIM
@@ -194,7 +194,7 @@ def test_football_screen_has_no_field_diagram() -> None:
                                                "possession": "away", "down": 2, "yards_to_go": 7,
                                                "ball_yards_from_home_goal": 35})
     image = render_board(board(game))
-    panel = image.crop((600, 0, WIDTH, HEIGHT)).convert("RGB")
+    panel = image.crop((0, HEIGHT // 2, WIDTH, HEIGHT)).convert("RGB")  # bottom half
     greens = [px for px in panel.getdata() if px[1] > 60 and px[1] > px[0] * 1.5 and px[1] > px[2] * 1.5]
     assert not greens
 
@@ -336,12 +336,15 @@ def test_rows_fill_the_height_and_logos_sit_on_the_team_colour() -> None:
     game = make_game(sport=Sport.NHL).model_copy(update={"away": navy, "home": gold})
     image = render_board(board(game), logos=lookup)
     assert asked == [("NAV", True), ("GLD", False)]  # dark-background logo on navy
+    # Rows: away 0..180, home 180..360, full width, edge to edge.
     assert image.getpixel((300, 1)) == (12, 35, 64)  # away colour reaches the top edge
-    assert image.getpixel((300, 318)) == (255, 184, 28)  # home colour reaches the bottom
     assert image.getpixel((0, 80)) == (12, 35, 64)  # and the left edge
-    # Away row: logo box x 28..148, y 20..140 (no white tile behind it).
-    assert image.getpixel((88, 80)) == (255, 0, 0)  # opaque part of the logo
-    assert image.getpixel((32, 24)) == (12, 35, 64)  # transparent part shows the row colour
+    assert image.getpixel((WIDTH - 1, 80)) == (12, 35, 64)  # and the right edge
+    assert image.getpixel((300, 354)) == (255, 184, 28)  # home row ends at mid-screen
+    assert image.getpixel((300, 366)) == (0, 0, 0)  # panel area below is black
+    # Away row: logo box x 32..172, y 20..160 (no white tile behind it).
+    assert image.getpixel((102, 90)) == (255, 0, 0)  # opaque part of the logo
+    assert image.getpixel((36, 24)) == (12, 35, 64)  # transparent part shows the row colour
 
 
 def test_similar_reds_split_apart() -> None:
@@ -349,3 +352,10 @@ def test_similar_reds_split_apart() -> None:
     wsh = Team(id="28", abbreviation="WSH", name="WSH", primary_color="#5A1414", secondary_color="#FFB612")
     sf = Team(id="25", abbreviation="SF", name="SF", primary_color="#AA0000", secondary_color="#B3995D")
     assert matchup_fills(wsh, sf) == ((0x5A, 0x14, 0x14), (0xB3, 0x99, 0x5D))  # SF goes gold
+
+
+def test_teal_and_navy_stay_as_they_are() -> None:
+    # SJS teal vs TOR navy look different enough; TOR must not switch to white.
+    sjs = Team(id="28", abbreviation="SJS", name="SJS", primary_color="#006D75", secondary_color="#EA7200")
+    tor = Team(id="10", abbreviation="TOR", name="TOR", primary_color="#00205B", secondary_color="#FFFFFF")
+    assert matchup_fills(sjs, tor) == ((0x00, 0x6D, 0x75), (0x00, 0x20, 0x5B))

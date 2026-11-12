@@ -72,9 +72,9 @@ class SportConfig(_Strict):
 
 
 class DisplayConfig(_Strict):
-    # "hdmi": the 960x320 LCD via pygame (full screen on the Pi, a window on a desktop).
+    # "hdmi": the 720x720 LCD via pygame (full screen on the Pi, a window on a desktop).
     backend: Literal["simulator", "hdmi"] = "simulator"
-    # Degrees to turn frames for the panel; "auto" = 90 when the screen reports portrait.
+    # Degrees to turn frames for the panel; "auto" = 90 if the screen reports portrait (0 for square).
     rotation: Literal["auto", 0, 90, 180, 270] = "auto"
     brightness: int = Field(default=100, ge=5, le=100)
     # Team logos from ESPN's logo CDN, cached under state_dir/logos.

@@ -1,4 +1,4 @@
-# Baseball edition: 960x320 LCD + one lamp per base + a home-run strip.
+# Baseball edition: 720x720 LCD + one lamp per base + a home-run strip.
 device:
   name: Baseball Scoreboard
   edition: baseball

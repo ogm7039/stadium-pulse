@@ -118,9 +118,9 @@ def test_simulation_drives_events_and_lights(client: TestClient, runtime: Runtim
     assert client.get("/api/status").json()["lighting"]["frame"]["lamps"]["goal_away"] is True
 
     frame = client.get("/api/display/frame").json()
-    assert (frame["width"], frame["height"], frame["format"]) == (960, 320, "png")
+    assert (frame["width"], frame["height"], frame["format"]) == (720, 720, "png")
     image = Image.open(io.BytesIO(base64.b64decode(frame["png_base64"])))
-    assert image.size == (960, 320)
+    assert image.size == (720, 720)
 
 
 def test_outage_toggle_reports_stale(client: TestClient, runtime: Runtime) -> None:

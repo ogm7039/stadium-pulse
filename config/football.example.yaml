@@ -1,4 +1,4 @@
-# Football edition: 960x320 LCD + field-position LED strip
+# Football edition: 720x720 LCD + field-position LED strip
 # ([end zone][100 field LEDs][end zone]).
 device:
   name: Football Scoreboard

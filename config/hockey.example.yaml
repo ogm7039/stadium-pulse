@@ -1,4 +1,4 @@
-# Hockey edition: 960x320 LCD + two goal lamps (one per team).
+# Hockey edition: 720x720 LCD + two goal lamps (one per team).
 device:
   name: Hockey Scoreboard
   edition: hockey

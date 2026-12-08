@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" font-family="Helvetica, Arial, sans-serif">
+<rect width="960" height="360" rx="16" fill="#ffffff"/>
+<text x="30" y="36" font-size="20" fill="#111" text-anchor="start" font-weight="700">Step 3b: make the two power wires</text>
+<line x1="240" y1="62" x2="240" y2="320" stroke="#e3e6ea" stroke-width="2"/>
+<line x1="480" y1="62" x2="480" y2="320" stroke="#e3e6ea" stroke-width="2"/>
+<line x1="720" y1="62" x2="720" y2="320" stroke="#e3e6ea" stroke-width="2"/>
+<circle cx="40" cy="90" r="14" fill="#1f6feb"/><text x="40" y="95" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<text x="62" y="96" font-size="16" fill="#222" text-anchor="start" font-weight="700">Cut a jumper in half</text>
+<rect x="20" y="171" width="34" height="18" rx="2" fill="#2a2a2a"/><rect x="22" y="176" width="6" height="8" fill="#555"/><rect x="54" y="175" width="8" height="10" fill="#d42a2a"/>
+<line x1="62" y1="180" x2="178" y2="180" stroke="#d42a2a" stroke-width="7"/>
+<rect x="178" y="171" width="34" height="18" rx="2" fill="#2a2a2a"/>
+<line x1="120" y1="150" x2="120" y2="210" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="120" y="144" font-size="14" fill="#555" text-anchor="middle" font-weight="400">✂ cut here</text>
+<text x="120" y="250" font-size="13" fill="#444" text-anchor="middle" font-weight="400">a female-female</text>
+<text x="120" y="268" font-size="13" fill="#444" text-anchor="middle" font-weight="400">jumper wire</text>
+<circle cx="280" cy="90" r="14" fill="#1f6feb"/><text x="280" y="95" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<text x="302" y="96" font-size="16" fill="#222" text-anchor="start" font-weight="700">You get two Pi wires</text>
+<rect x="262" y="151" width="34" height="18" rx="2" fill="#2a2a2a"/><rect x="264" y="156" width="6" height="8" fill="#555"/><rect x="296" y="155" width="8" height="10" fill="#d42a2a"/>
+<line x1="304" y1="160" x2="400" y2="160" stroke="#d42a2a" stroke-width="7"/>
+<text x="410" y="165" font-size="14" fill="#d42a2a" text-anchor="start" font-weight="700">red</text>
+<rect x="262" y="211" width="34" height="18" rx="2" fill="#2a2a2a"/><rect x="264" y="216" width="6" height="8" fill="#555"/><rect x="296" y="215" width="8" height="10" fill="#1c1c1c"/>
+<line x1="304" y1="220" x2="400" y2="220" stroke="#1c1c1c" stroke-width="7"/>
+<text x="410" y="225" font-size="14" fill="#111" text-anchor="start" font-weight="700">black</text>
+<text x="266" y="256" font-size="12" fill="#444" text-anchor="start" font-weight="400">▲ plug:</text>
+<text x="266" y="272" font-size="12" fill="#444" text-anchor="start" font-weight="400">onto a Pi pin</text>
+<text x="404" y="256" font-size="12" fill="#444" text-anchor="end" font-weight="400">cut end ▲</text>
+<text x="360" y="304" font-size="13" fill="#222" text-anchor="middle" font-weight="700">Make one red and one black.</text>
+<circle cx="520" cy="90" r="14" fill="#1f6feb"/><text x="520" y="95" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<text x="542" y="96" font-size="16" fill="#222" text-anchor="start" font-weight="700">Strip 5 mm</text>
+<line x1="500" y1="190" x2="640" y2="190" stroke="#d42a2a" stroke-width="16" stroke-linecap="round"/>
+<line x1="640" y1="185.2" x2="690" y2="180.4" stroke="#c8793a" stroke-width="2.2"/>
+<line x1="640" y1="187.6" x2="690" y2="185.2" stroke="#c8793a" stroke-width="2.2"/>
+<line x1="640" y1="190.0" x2="690" y2="190.0" stroke="#c8793a" stroke-width="2.2"/>
+<line x1="640" y1="192.4" x2="690" y2="194.8" stroke="#c8793a" stroke-width="2.2"/>
+<line x1="640" y1="194.8" x2="690" y2="199.6" stroke="#c8793a" stroke-width="2.2"/>
+<line x1="640" y1="150" x2="690" y2="150" stroke="#444" stroke-width="1.5"/>
+<line x1="640" y1="144" x2="640" y2="156" stroke="#444" stroke-width="1.5"/>
+<line x1="690" y1="144" x2="690" y2="156" stroke="#444" stroke-width="1.5"/>
+<text x="665" y="138" font-size="13" fill="#222" text-anchor="middle" font-weight="700">5 mm</text>
+<text x="600" y="250" font-size="13" fill="#444" text-anchor="middle" font-weight="400">Pull off the plastic</text>
+<text x="600" y="268" font-size="13" fill="#444" text-anchor="middle" font-weight="400">so the copper shows.</text>
+<text x="600" y="304" font-size="13" fill="#222" text-anchor="middle" font-weight="700">Do both wires.</text>
+<circle cx="760" cy="90" r="14" fill="#1f6feb"/><text x="760" y="95" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+<text x="782" y="96" font-size="16" fill="#222" text-anchor="start" font-weight="700">Twist, then tin</text>
+<line x1="740" y1="190" x2="870" y2="190" stroke="#d42a2a" stroke-width="16" stroke-linecap="round"/>
+<path d="M870,182 L918,186 Q926,190 918,194 L870,198 Z" fill="#c9ccd2" stroke="#8d939c" stroke-width="1.5"/>
+<path d="M878,185 L912,188" stroke="#ffffff" stroke-width="2" opacity="0.9"/>
+<text x="840" y="250" font-size="13" fill="#444" text-anchor="middle" font-weight="400">Twist the strands tight,</text>
+<text x="840" y="268" font-size="13" fill="#444" text-anchor="middle" font-weight="400">then melt a little solder</text>
+<text x="840" y="286" font-size="13" fill="#444" text-anchor="middle" font-weight="400">in until it's shiny silver.</text>
+<text x="840" y="312" font-size="13" fill="#222" text-anchor="middle" font-weight="700">Do both wires.</text>
+</svg>

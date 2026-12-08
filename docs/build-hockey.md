@@ -202,12 +202,16 @@ pins along the **top edge**:
 
 ### 3b. Make the two power wires
 
+![Cut a jumper in half, strip 5 mm from each cut end, twist and tin](images/hockey-3b-power-wires.svg)
+
 1. Make two **Pi wires** (one jumper cut in half): one **red**, one **black** if
    possible.
 2. Strip about 5 mm from each cut end, twist the strands tight, and **tin** them with a
    little solder. A tinned end clamps firmly under a screw and won't fray.
 
 ### 3c. Connect the power
+
+![Power supply into the screw-terminal adapter; red wire from + to Pi pin 2, black wire from − to Pi pin 6](images/hockey-3c-connect-power.svg)
 
 Keep the supply **unplugged from the wall** until step 5.
 

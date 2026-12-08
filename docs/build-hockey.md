@@ -1,7 +1,8 @@
 # Building the hockey board, step by step
 
 This guide takes you from a pile of parts to a working hockey scoreboard: the 720×720
-screen showing the score, and two red goal lights that go off when a team scores.
+screen showing the score, and two red goal lights that go off when a team scores. The
+lights are **soldered**.
 
 Work through the parts in order. Each one ends with a **✅ Done when** check. If it
 doesn't pass, stop there and ask Claude (see [Stuck?](#stuck) at the bottom).
@@ -10,9 +11,9 @@ doesn't pass, stop there and ask Claude (see [Stuck?](#stuck) at the bottom).
 |---|---|---|---|
 | 1 | Test the screen | 15 min | ✅ |
 | 2 | Set up the Pi's SD card | 20 min | ✅ |
-| 3 | Power up the Pi and log in | 20 min | ✅ |
+| 3 | Make the power wires, power up the Pi, log in | 30 min | ✅ |
 | 4 | Install Stadium Pulse on the Pi | 30 min | ✅ |
-| 5 | Wire and test the two goal lights | 30 min | ✅ |
+| 5 | Solder and test the two goal lights | 1 hr | ✅ |
 | 6 | Connect the screen to the Pi | | ⏳ software not written yet |
 | 7 | Real games, real goal lights | | ⏳ software not written yet |
 
@@ -24,7 +25,7 @@ while you work on Parts 1–5.
 
 ## Before you start
 
-### What you need for this board
+### Parts for this board
 
 From your order:
 
@@ -37,38 +38,82 @@ From your order:
 - 1 × 330 Ω resistor (orange-orange-brown stripes)
 - 1 × 5 V 4 A power supply
 - 1 × barrel-jack screw-terminal adapter
-- Jumper wires: **male-female** and **male-male**
+- **Female-female** jumper wires (you'll cut some in half)
+- 22 AWG hook-up wire, ideally in **red, black and one other colour**
+- Heat-shrink tubing
 
-Also needed:
+### Tools
+
+- Soldering iron, stand and solder
+- Wire strippers and flush cutters
+- A way to shrink the tubing: a heat gun, or carefully the side (not the tip) of the
+  iron. A hair dryer usually isn't hot enough.
+- Small screwdriver, for the screw terminal
+- Helping hands or tape, to hold things while you solder
+- A multimeter, if you have one (optional, for checking your work)
+
+### Other things you need
 
 - Your Mac, on the same WiFi network the board will use.
 - A **USB-C cable that carries data**, Mac to Qualia. The cable that came with a Mac
   charger works.
-- **A USB SD card reader**, if your Mac has no SD card slot. A microSD card usually
-  comes with a full-size SD adapter, but not with a reader.
-- **Recommended: a small solderless breadboard** (about $5, Amazon or Micro Center).
-  It makes Parts 3 and 5 plug-together with no soldering, and this guide assumes you
-  have one.
+- **A USB SD card reader**, if your Mac has no SD card slot.
 - Your WiFi name and password. The Pi Zero 2 W only uses **2.4 GHz WiFi**. Most home
   routers offer it, often under the same name as the 5 GHz network.
 
-### Four golden rules
+### Golden rules
 
-1. **Unplug the power supply before you move any wire.** Plug it back in only after
-   you've double-checked.
-2. **5 V only ever goes to three places:** the breadboard's **+** rail, the Pi's
-   **pin 2**, and each LED's **+5V** leg. The Pi's other pins run at 3.3 V, and 5 V
-   on them can kill the Pi instantly.
-3. **Power the Pi one way at a time:** either through its pins from the power supply,
+1. **Unplug the power supply before you touch any wire,** and before soldering anything.
+   Plug it back in only after you've double-checked.
+2. **5 V only ever goes to two places:** the Pi's **pin 2**, and the LEDs' **+5V**
+   legs. The Pi's other pins run at 3.3 V, and 5 V on them can kill the Pi instantly.
+3. **Never solder onto the Pi or the Qualia.** Wires reach the Pi through jumper plugs
+   that push onto its pins.
+4. **Power the Pi one way at a time:** either through its pins from the power supply,
    or through its micro-USB **PWR** port. Never both.
-4. **Be gentle with the screen's ribbon cable.** Don't fold or crease it.
+5. **Be gentle with the screen's ribbon cable.** Don't fold or crease it.
+
+### Colour code for wires
+
+Use the same colours everywhere. It makes mistakes much easier to spot.
+
+| Colour | Means |
+|---|---|
+| **Red** | +5 V |
+| **Black** | GND (ground) |
+| **Any other colour** (e.g. yellow) | LED data |
+
+### Soldering basics (read this if it's your first time)
+
+- Work somewhere ventilated, and wash your hands afterwards (most solder contains lead).
+- Wear glasses when clipping wires or legs: the bits fly.
+- Heat the **joint** (the wire and the leg together) with the iron, then feed solder
+  into the joint, not onto the iron. A good joint is shiny and smooth, and takes about
+  2–3 seconds.
+- **Tin first:** before joining two things, melt a little solder onto each bare end.
+  Then hold them together and touch the iron to them.
+- LEDs don't like long heat. If a joint isn't working after about 5 seconds, stop, let
+  it cool, and try again.
+- **Slide the heat shrink onto the wire *before* you solder.** Everyone forgets this at
+  least once.
+- Adafruit's illustrated guide is excellent:
+  [Adafruit Guide to Excellent Soldering](https://learn.adafruit.com/adafruit-guide-excellent-soldering).
+
+### Making a "Pi wire"
+
+Several wires need to plug onto the Pi's pins. To make one, **cut a female-female jumper
+wire in half**. Each half is a wire with a **plug** on one end that pushes onto a Pi
+pin, and a cut end you strip about 5 mm and solder or clamp. These are called **Pi wires**
+below. Jumper wire colours vary; if you can't match the colour code, wrap a bit of
+coloured tape near each plug.
 
 ---
 
 ## Part 1 – Test the screen
 
 This checks that the screen and the Qualia board work, before anything else is
-involved. Your Mac powers the Qualia, so you don't need the power supply yet.
+involved. Your Mac powers the Qualia, so you don't need the power supply yet. **No
+soldering in this part.**
 
 1. **Connect the screen to the Qualia** (with nothing plugged into the Qualia):
    1. Find the 40-pin connector on the Qualia: a long, thin slot with a dark plastic
@@ -92,8 +137,12 @@ involved. Your Mac powers the Qualia, so you don't need the power supply yet.
 6. The screen should show the colour test. Adafruit warns that this old test "may be
    flickery" on 720×720 screens; that's the test program, not your screen.
 
-> The screen runs at a safe, slightly dim backlight setting. It can be made brighter
-> later with a solder jumper if needed; don't worry about it now.
+> **Optional, later: a brighter screen.** The Qualia powers the screen's backlight
+> at a safe 25 mA. Adafruit lists 50 mA as the maximum for this screen. To get there,
+> bridge **only the jumper marked +25** on the front of the Qualia with a small blob of
+> solder (with the Qualia unplugged). **Don't bridge +50 or +100:** they would push
+> more current than this screen is rated for. Only do this if the screen looks too dim
+> once it's in the frame.
 
 **✅ Done when:** the screen shows colours. Unplug the Qualia from the Mac and set it
 aside. It comes back in Part 6.
@@ -130,12 +179,9 @@ aside. It comes back in Part 6.
 
 ---
 
-## Part 3 – Power up the Pi and log in
+## Part 3 – Make the power wires, power up the Pi, log in
 
-### 3a. Wire the power
-
-Here the power supply feeds the breadboard's two long side rails, and the rails feed
-the Pi. Leave the supply **unplugged from the wall** until step 6.
+### 3a. The Pi's pins
 
 The Pi's pins, seen from above, with the **SD card slot on the left** and the row of
 pins along the **top edge**:
@@ -154,31 +200,39 @@ pins along the **top edge**:
   round. Use it to double-check you're counting from the right end.
 - To compare against a picture, see [pinout.xyz](https://pinout.xyz).
 
-Steps:
+### 3b. Make the two power wires
+
+1. Make two **Pi wires** (one jumper cut in half): one **red**, one **black** if
+   possible.
+2. Strip about 5 mm from each cut end, twist the strands tight, and **tin** them with a
+   little solder. A tinned end clamps firmly under a screw and won't fray.
+
+### 3c. Connect the power
+
+Keep the supply **unplugged from the wall** until step 5.
 
 1. Put the microSD card into the Pi (the slot on the short end, label side up).
 2. Plug the power supply's barrel plug into the **screw-terminal adapter**. The adapter
    is marked **+** and **–**.
-3. Run a **male-male** jumper from the adapter's **+** screw to the breadboard's
-   **red (+)** rail. Push the jumper's pin under the screw and tighten.
-4. Run another male-male jumper from the adapter's **–** screw to the breadboard's
-   **blue (–)** rail.
-   - Long breadboards sometimes split each rail in the middle. Keep everything on the
-     same half.
-5. Using **male-female** jumpers (female end on the Pi):
-   - **Pi pin 2 → red (+) rail**
-   - **Pi pin 6 → blue (–) rail**
-6. Check the two Pi wires once more against the diagram. Then plug the supply into the
-   wall.
+3. Loosen the screws, then:
+   - push the **red** wire's tinned end into **+** and tighten
+   - push the **black** wire's tinned end into **–** and tighten
+
+   Tug each one gently; it shouldn't move.
+4. Push the plugs onto the Pi:
+   - **red → pin 2**
+   - **black → pin 6**
+5. Check both against the pin diagram once more. Then plug the supply into the wall.
 
 > **Optional shortcut:** if you have a micro-USB phone charger, you can power the Pi
 > through its **PWR** port for Parts 3–4 instead (the micro-USB port at the very corner
-> of the board). Then leave out step 5, so the Pi isn't powered two ways at once.
+> of the board). Then leave the red and black wires **off** the Pi, so it isn't powered
+> two ways at once.
 
 The Pi's small green light flickers while it starts. **The first start takes a few
 minutes**, because it sets itself up and joins your WiFi.
 
-### 3b. Log in from your Mac
+### 3d. Log in from your Mac
 
 1. Open **Terminal** on your Mac: press ⌘-Space, type `Terminal`, press Enter.
 2. Type this and press Enter:
@@ -253,7 +307,7 @@ To leave the Pi, type `exit`. To shut it down safely before unplugging, type
 
 ---
 
-## Part 5 – Wire and test the two goal lights
+## Part 5 – Solder and test the two goal lights
 
 ### 5a. Turn on the Pi's LED output (one time only)
 
@@ -270,59 +324,117 @@ sudo poweroff
 - The second fixes the Pi's internal clock speed so the LED timing stays steady.
 - The third installs the small library the test uses.
 - The last one shuts the Pi down safely. Wait about 20 seconds, then **unplug the
-  power supply from the wall**.
+  power supply from the wall**. It stays unplugged until 5e.
 
-### 5b. Find each LED's legs
+### 5b. Find each LED's legs, *before* cutting anything
 
-Each 5 mm LED has **4 legs**, and one side of its rim is **flat**. The usual PL9823
-order, starting from the flat side, is:
+Each 5 mm LED has **4 legs**, and one side of its rim is **flat**. The legs' different
+lengths are a clue to which is which, so **identify them before you trim them**.
 
-| Leg | Name | Goes to |
-|---|---|---|
-| 1 (flat side) | **Data In** | The resistor (LED 1), or LED 1's Data Out (LED 2) |
-| 2 | **+5V** | Red (+) rail |
-| 3 (usually the longest) | **GND** | Blue (–) rail |
-| 4 | **Data Out** | The next LED's Data In |
+The usual PL9823 order, starting from the flat side, is:
+
+| Leg | Name |
+|---|---|
+| 1 (flat side) | **Data In** |
+| 2 | **+5V** |
+| 3 (usually the longest) | **GND** |
+| 4 | **Data Out** |
 
 > ⚠️ **Check this against the picture on your LED's Amazon listing or bag.** Makers
 > don't all agree, and some sellers' diagrams are known to be wrong. If yours differs,
-> follow yours and connect by **name** (Data In, +5V, GND, Data Out), not by position.
-> If you can't tell, ask Claude and send a photo of the listing's diagram.
+> follow yours. If you can't tell, ask Claude and send a photo of the listing's diagram.
 
-### 5c. Wire it on the breadboard
+Once you know which leg is which, **mark it**: a dot of marker on the base next to the
+Data In leg is enough. Then gently **fan the four legs apart** a little, so they can't
+touch each other once wires are soldered on.
 
-On a breadboard, every numbered **row** (5 holes across) is connected inside. Each leg
-of an LED goes in its own row, so no two legs share a row.
+### 5c. What you're building
+
+The two LEDs form a **chain**: the Pi talks to LED 1, and LED 1 passes the signal on to
+LED 2. Each LED gets three wires in (+5V, GND, data), and LED 1 sends three wires on to
+LED 2.
 
 ```
- Pi pin 19 ──► row 5 ─[330 Ω resistor]─ row 10
-
- LED 1:  row 10 = Data In   row 11 = +5V   row 12 = GND   row 13 = Data Out
- LED 2:  row 20 = Data In   row 21 = +5V   row 22 = GND   row 23 = Data Out (not used)
-
- row 13 ──jumper──► row 20        (LED 1 Data Out → LED 2 Data In)
- row 11, row 21 ──jumpers──► red (+) rail
- row 12, row 22 ──jumpers──► blue (–) rail
+ Screw terminal +  ── red ────────────────────── +5V ┐
+ Screw terminal –  ── black ──────────────────── GND │  LED 1
+ Pi pin 19 ── data Pi wire ──[330 Ω resistor]── Data In │
+                                                      │
+                    ┌──── red ─────── +5V (LED 1) ────┤
+                    │ ┌── black ───── GND (LED 1) ────┤
+                    │ │ ┌ yellow ──── Data Out (LED 1)┘
+                    ▼ ▼ ▼
+                  +5V GND Data In    LED 2     (LED 2's Data Out: not used)
 ```
 
-Step by step, with the power supply **unplugged**:
+So LED 1's **+5V** and **GND** legs each get **two** wires (one from the screw terminal,
+one going on to LED 2). Twist each pair together before soldering.
 
-1. Press **LED 1** into rows 10–13, with Data In in row 10.
-2. Press **LED 2** into rows 20–23, with Data In in row 20.
-3. Put the **resistor** across rows 5 and 10, one leg in each. It works either way
-   round.
-4. **Male-male jumpers:**
-   - row 11 → red (+) rail
-   - row 12 → blue (–) rail
-   - row 21 → red (+) rail
-   - row 22 → blue (–) rail
-   - row 13 → row 20
-5. **Male-female jumper:** **Pi pin 19 → row 5** (female end on the Pi).
-6. The Pi's pin 2 and pin 6 wires from Part 3 stay where they are.
-7. Check every wire against the diagram. Then plug the supply into the wall and wait
-   for the Pi to start (about a minute).
+**Wire lengths:** if you already know where the lights go in your frame, cut for that,
+plus a little extra. Otherwise about 20 cm (8 in) each is fine for now. Keep the data
+wire from the Pi to LED 1 fairly short, ideally under 15 cm (6 in). The signal is
+weakest on that stretch.
 
-### 5d. Run the test
+### 5d. Solder it
+
+Work on one leg at a time. For **every** joint: slide a short piece of heat shrink onto
+the wire first, then tin, solder, let it cool, and slide the heat shrink over the joint
+and shrink it. **Heat shrink on every leg** is what stops neighbouring legs from
+touching.
+
+**Prepare the wires:**
+
+1. Make one **data Pi wire** (half a jumper, any colour but red or black).
+2. Cut from the 22 AWG wire:
+   - 1 red and 1 black for **screw terminal → LED 1**
+   - 1 red, 1 black and 1 yellow for **LED 1 → LED 2**
+3. Strip about 5 mm from every end, twist, and tin.
+
+**LED 1:**
+
+4. **Trim LED 1's legs** to about 1 cm (keep your Data In mark in view).
+5. **Resistor onto Data In:** trim one leg of the resistor to about 1 cm. Lay it
+   alongside LED 1's **Data In** leg so they overlap, and solder them together.
+6. **Data wire onto the resistor:** trim the resistor's other leg to about 1 cm and
+   solder the **data Pi wire's** cut end to it. Cover the resistor and both joints with
+   one longer piece of heat shrink.
+7. **+5V leg:** twist the two **red** wires (terminal and to-LED-2) together and
+   solder them to LED 1's **+5V** leg.
+8. **GND leg:** twist the two **black** wires together and solder them to LED 1's
+   **GND** leg.
+9. **Data Out leg:** solder the **yellow** wire to LED 1's **Data Out** leg.
+
+**LED 2:**
+
+10. Trim LED 2's legs to about 1 cm.
+11. Solder the other end of the **red** wire from LED 1 to LED 2's **+5V** leg.
+12. Black from LED 1 → LED 2's **GND** leg.
+13. Yellow from LED 1 → LED 2's **Data In** leg.
+14. **LED 2's Data Out leg** isn't used: clip it very short and cover it with heat shrink.
+
+**Finish:** slide a larger piece of heat shrink over each LED's legs, if you have one,
+to hold everything together and stop wires from flexing at the joints.
+
+### 5e. Check, connect, power up
+
+**Check before power:**
+
+- Look closely at each LED: no bare metal from one leg touching another, and no solder
+  blobs bridging legs.
+- Give every wire a gentle tug. Nothing should move at the joints.
+- If you have a multimeter, set it to the continuity (beep) setting and touch LED 1's
+  **+5V** and **GND** legs. It should **not** beep. A beep means a short circuit: find
+  and fix it before going on.
+
+**Connect** (supply still unplugged):
+
+1. Loosen the screw terminal's **+** screw. Push in the **red wire from LED 1** next to
+   the Pi's red power wire, so both are under the same screw. Tighten.
+2. Same for **–**: LED 1's **black** wire goes in next to the Pi's black wire.
+3. Push the **data Pi wire's** plug onto **pin 19**.
+4. Check against the diagram in 5c. Then plug the supply into the wall and wait about a
+   minute for the Pi to start.
+
+### 5f. Run the test
 
 Log in again from your Mac (`ssh owen@pulse-hockey.local`), then run:
 
@@ -340,9 +452,9 @@ It prints what you should see at each step:
 |---|---|
 | Everything matches | 🎉 Done. |
 | Red and green are swapped | Run it again with `--order GRB` and tell Claude which order was right. |
-| Only LED 1 works | Check the row 13 → row 20 jumper and LED 2's legs. |
-| Nothing lights at all | Unplug the power, then check the LED is the right way round (leg names) and the pin 19 jumper. |
-| Random flicker or wrong colours | Tell Claude. There's a known fix (a diode trick), so no new parts are needed. |
+| Only LED 1 works | Check the yellow wire and LED 2's joints. |
+| Nothing lights at all | Unplug the power. Check the leg names match your LED's diagram, the pin 19 plug, and the resistor joints. |
+| Random flicker or wrong colours | First reflow (re-melt) any dull-looking joints. If it continues, tell Claude: there's a known fix (a diode trick) that needs no new parts. |
 
 Press Ctrl-C to stop the test early; it switches the LEDs off.
 
@@ -363,7 +475,7 @@ whether the `--order GRB` fix was needed.
 
 The hardware step will be: plug the **micro-USB to USB-C cable** into the Pi's **USB**
 port (the middle micro-USB port, *not* the corner **PWR** one) and the Qualia. The Qualia
-then gets its power from the Pi.
+then gets its power from the Pi. No soldering.
 
 ## Part 7 – Real games, real goal lights ⏳
 
@@ -384,12 +496,13 @@ Send Claude:
 1. **Which part and step** you're on.
 2. **What you expected** and **what happened**.
 3. Anything **Terminal printed** (copy and paste the text).
-4. A **photo** of the wiring, if it's a wiring problem.
+4. A **photo** of the wiring or joints, if it's a wiring or soldering problem.
 
 | Problem | Try this |
 |---|---|
 | No TFT_S3BOOT drive (Part 1) | Use a different USB-C cable (many are charge-only), and practise the double-tap timing. |
 | `ssh: Could not resolve hostname` | Wait a couple of minutes after power-up. Check the WiFi is 2.4 GHz and the name and password in Part 2 were right. You can re-flash the card. |
 | `Permission denied` when logging in | Check the password. The username is the one set in Part 2. |
-| The Pi keeps restarting, or the green light goes dark | The power wiring may be loose. Unplug, then check pins 2 and 6 and both rails. |
-| Something gets hot | **Unplug the power immediately**, then check the wiring for 5 V going somewhere it shouldn't. |
+| The Pi keeps restarting, or the green light goes dark | A power wire may be loose. Unplug, then check the screw terminal and the plugs on pins 2 and 6. |
+| A solder joint is dull, lumpy or cracked | Reheat it with the iron until it flows and turns shiny. Add a tiny bit of fresh solder if needed. |
+| Something gets hot | **Unplug the power immediately**, then look for a short: legs touching, or 5 V going somewhere it shouldn't. |

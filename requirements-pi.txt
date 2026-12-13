@@ -1,4 +1,4 @@
 # Extra dependencies for the Raspberry Pi (on top of requirements.txt).
 -r requirements.txt
-# Full-screen HDMI output (display.backend: hdmi). Also opens a window on a desktop.
-pygame>=2.5,<3.0
+# None at the moment. The screen is driven by the Qualia board over USB, so pygame
+# (display.backend: hdmi) is no longer installed; pip install pygame to use HDMI.

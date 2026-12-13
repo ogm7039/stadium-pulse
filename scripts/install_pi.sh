@@ -22,8 +22,13 @@ DEST=/opt/stadium-pulse
 ENV_FILE=/etc/stadium-pulse.env
 
 echo "==> packages"
+# The heavy Python libraries come from Raspberry Pi OS itself: compiling them
+# (pydantic-core is Rust) is slow on a Pi Zero 2 W and impractical on the
+# single-core original Zero W. The virtualenv below sees them.
 apt-get update -qq
-apt-get install -y -qq python3 python3-venv rsync
+apt-get install -y -qq python3 python3-venv rsync \
+  python3-pil python3-yaml python3-pydantic python3-fastapi python3-uvicorn \
+  python3-websockets python3-httpx
 
 echo "==> service user"
 id stadium >/dev/null 2>&1 || useradd --system --home-dir "$DEST" --shell /usr/sbin/nologin stadium
@@ -41,9 +46,9 @@ if [[ ! -f "$DEST/config/device.yaml" ]]; then
 fi
 
 echo "==> virtualenv"
-python3 -m venv "$DEST/.venv"
-"$DEST/.venv/bin/pip" install -q --upgrade pip
-"$DEST/.venv/bin/pip" install -q -r "$DEST/requirements-pi.txt"
+python3 -m venv --system-site-packages "$DEST/.venv"
+# Anything already installed from apt satisfies requirements-pi.txt and is skipped.
+"$DEST/.venv/bin/pip" install -q --prefer-binary -r "$DEST/requirements-pi.txt"
 chown -R stadium:stadium "$DEST"
 
 if [[ ! -f "$ENV_FILE" ]]; then

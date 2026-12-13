@@ -31,7 +31,7 @@ through its micro-USB **PWR** port, and it joins your WiFi by itself. Your Mac t
 it **over WiFi**. The Pi then powers everything else on the board.
 
 ```
-   USB power adapter ──micro-USB──► Pi Zero 2 W (PWR port)
+   USB power adapter ──micro-USB──► Pi Zero W (PWR port)
                                      ├ pins 2, 6, 19 ──► red goal light
                                      └ USB port ───────► Qualia ──► screen   (Part 6)
 
@@ -46,7 +46,7 @@ it **over WiFi**. The Pi then powers everything else on the board.
 - **Only two things ever plug into your Mac with a cable:**
   - the **Qualia board**, by USB-C, to load programs onto it (Part 1, and later Part 6)
   - the **microSD card**, to set it up (Part 2)
-- **The Mac and the Pi must be on the same WiFi network.** The Pi Zero 2 W only uses
+- **The Mac and the Pi must be on the same WiFi network.** The Pi Zero W only uses
   **2.4 GHz WiFi**. Most home routers offer it, often under the same name as the 5 GHz
   network.
 
@@ -60,7 +60,7 @@ From your order:
 
 - 1 × square 720×720 screen (Adafruit #5795)
 - 1 × Qualia ESP32-S3 board (Adafruit #5800)
-- 1 × Raspberry Pi Zero 2 WH
+- 1 × Raspberry Pi Zero W (V1.1, the original single-core Zero with WiFi)
 - 1 × microSD card
 - 1 × micro-USB to USB-C cable (Pi to Qualia)
 - 1 × 5 mm addressable LED (PL9823), the goal light. Keep a spare nearby in case one
@@ -201,9 +201,10 @@ This happens entirely on your Mac. The Pi isn't involved yet.
    [raspberrypi.com/software](https://www.raspberrypi.com/software/).
 2. Put the microSD card in your Mac (through the adapter or reader).
 3. Open Raspberry Pi Imager and choose:
-   - **Device:** Raspberry Pi Zero 2 W
-   - **Operating system:** Raspberry Pi OS (other) → **Raspberry Pi OS Lite (64-bit)**.
-     "Lite" means no desktop, which is what we want.
+   - **Device:** **Raspberry Pi Zero** (your board is a Zero W V1.1, *not* a Zero 2 W)
+   - **Operating system:** Raspberry Pi OS (other) → **Raspberry Pi OS Lite (32-bit)**.
+     "Lite" means no desktop. It must be **32-bit**: the Zero W can't run 64-bit, and a
+     64-bit card makes it blink **7 times, pause, repeat**.
    - **Storage:** your microSD card. Double-check the size so you don't pick another
      drive.
 4. When Imager offers to **customise settings**, say yes and fill in:
@@ -232,7 +233,7 @@ This happens entirely on your Mac. The Pi isn't involved yet.
 
 ### 3a. Power up
 
-The Pi Zero 2 W has two micro-USB ports on its long edge, next to the mini-HDMI port:
+The Pi Zero W has two micro-USB ports on its long edge, next to the mini-HDMI port:
 
 ```
    ┌──────────────────────────────────────────────┐
@@ -250,8 +251,9 @@ The Pi Zero 2 W has two micro-USB ports on its long edge, next to the mini-HDMI 
 3. Plug the power adapter into the wall.
 
 **What you should see:** a small **green light** on the Pi flickers while it works.
-**The first start takes 3–5 minutes**, because it sets itself up and joins your WiFi.
-Later starts take about a minute.
+**The first start takes 5–10 minutes** on the Zero W, because it sets itself up and
+joins your WiFi, restarting itself once or twice along the way. Later starts take 1–2
+minutes. The green light isn't a reliable "done" sign; use `ping` (below).
 
 ### 3b. Log in from your Mac (over WiFi)
 
@@ -342,7 +344,7 @@ Terminal window or tab with ⌘-T. A new tab always starts on the Mac.
 
    If it asks for a password, it's the Pi's password again.
 
-   This takes a while on a Pi Zero (**10–30 minutes**), because it downloads and sets
+   This takes a while on a Pi Zero W (**30–60 minutes**), because it downloads and sets
    up everything. Leave it alone until it finishes.
    - Near the end it prints an **admin token**. Copy it somewhere safe; it's needed
      later to change settings from the web page.
@@ -541,6 +543,7 @@ Send Claude:
 | `Permission denied` when logging in | Check the password. The username is the one set in Part 2 (`owen`). |
 | `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED` | Normal after redoing Part 2. On the Mac, run `ssh-keygen -R pulse-hockey.local`, then log in again. |
 | A command says `command not found` or `No such file` | Check the prompt: you may be typing on the Mac when it should be the Pi, or the other way round. |
+| 7 blinks, a pause, repeating | The card has the 64-bit system. Redo Part 2 with **Raspberry Pi Zero** and **Lite (32-bit)**. |
 | No green light at all | Check the cable is in the **PWR** (corner) port, not the USB one. |
 | The Pi keeps restarting, or the green light goes dark | The power adapter is probably too weak. Use one rated 2.5 A or more, not a laptop's USB port. |
 | A solder joint is dull, lumpy or cracked | Reheat it with the iron until it flows and turns shiny. Add a tiny bit of fresh solder if needed. |

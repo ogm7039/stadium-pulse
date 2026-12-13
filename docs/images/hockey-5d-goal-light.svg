@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="Helvetica, Arial, sans-serif">
+<rect width="960" height="600" rx="16" fill="#ffffff"/>
+<text x="30" y="36" font-size="20" fill="#111" text-anchor="start" font-weight="700">Step 5d: the goal light's wiring</text>
+<path d="M652,175 H740 A55,55 0 0 1 740,285 H652 Z" fill="#f2a3a3" stroke="#b33" stroke-width="2"/>
+<path d="M700,190 Q760,200 770,230" stroke="#fff" stroke-width="6" fill="none" opacity="0.7"/>
+<path d="M640,172 H654 V298 H640 Z" fill="#e88" stroke="#b33" stroke-width="2"/>
+<line x1="636" y1="168" x2="660" y2="168" stroke="#555" stroke-width="2"/>
+<text x="648" y="160" font-size="12" fill="#555" text-anchor="middle" font-weight="700">flat side</text>
+<text x="715" y="320" font-size="14" fill="#111" text-anchor="middle" font-weight="700">red goal light</text>
+<text x="715" y="338" font-size="12" fill="#555" text-anchor="middle" font-weight="400">(5 mm addressable LED)</text>
+<path d="M640,190 H615 L585,120 H470" stroke="#9aa0a6" stroke-width="4" fill="none"/>
+<text x="470" y="106" font-size="13" fill="#111" text-anchor="start" font-weight="700">Data In <tspan font-weight="400" fill="#666" font-size="11">(flat side)</tspan></text>
+<rect x="452" y="111" width="46" height="18" rx="4" fill="#555" opacity="0.35"/>
+<path d="M640,220 H615 L585,210 H470" stroke="#9aa0a6" stroke-width="4" fill="none"/>
+<text x="470" y="196" font-size="13" fill="#111" text-anchor="start" font-weight="700">+5V</text>
+<rect x="452" y="201" width="46" height="18" rx="4" fill="#555" opacity="0.35"/>
+<path d="M640,250 H615 L585,300 H470" stroke="#9aa0a6" stroke-width="4" fill="none"/>
+<text x="470" y="286" font-size="13" fill="#111" text-anchor="start" font-weight="700">GND <tspan font-weight="400" fill="#666" font-size="11">(longest leg)</tspan></text>
+<rect x="452" y="291" width="46" height="18" rx="4" fill="#555" opacity="0.35"/>
+<path d="M640,280 H615 L585,390 H470" stroke="#9aa0a6" stroke-width="4" fill="none"/>
+<text x="470" y="376" font-size="13" fill="#111" text-anchor="start" font-weight="700">Data Out</text>
+<rect x="452" y="381" width="46" height="18" rx="4" fill="#555" opacity="0.35"/>
+<line x1="360" y1="120" x2="470" y2="120" stroke="#9aa0a6" stroke-width="3"/>
+<rect x="380" y="109" width="56" height="22" rx="10" fill="#e8d3a8" stroke="#a88" stroke-width="1.5"/>
+<rect x="390" y="109" width="5" height="22" fill="#e07b00"/>
+<rect x="401" y="109" width="5" height="22" fill="#e07b00"/>
+<rect x="412" y="109" width="5" height="22" fill="#7a4a1a"/>
+<rect x="423" y="109" width="5" height="22" fill="#c9a64a"/>
+<text x="408" y="152" font-size="12" fill="#444" text-anchor="middle" font-weight="400">330 Ω resistor</text>
+<line x1="150" y1="120" x2="360" y2="120" stroke="#e0a800" stroke-width="7"/>
+<rect x="112" y="111" width="38" height="18" rx="2" fill="#2a2a2a"/>
+<text x="40" y="102" font-size="13" fill="#111" text-anchor="start" font-weight="700">data Pi wire</text>
+<text x="40" y="152" font-size="13" fill="#8a6500" text-anchor="start" font-weight="700">plug → Pi pin 19</text>
+<line x1="150" y1="210" x2="470" y2="210" stroke="#d42a2a" stroke-width="7"/>
+<rect x="92" y="190" width="58" height="40" rx="4" fill="#2f8f5b"/>
+<circle cx="112" cy="210" r="10" fill="#d7d7d7" stroke="#888" stroke-width="1.5"/>
+<line x1="105" y1="203" x2="119" y2="217" stroke="#777" stroke-width="2.5"/>
+<text x="136" y="217" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">+</text>
+<text x="300" y="196" font-size="13" fill="#d42a2a" text-anchor="middle" font-weight="700">red wire</text>
+<text x="40" y="250" font-size="12" fill="#444" text-anchor="start" font-weight="400">screw terminal +</text>
+<line x1="150" y1="300" x2="470" y2="300" stroke="#1c1c1c" stroke-width="7"/>
+<rect x="92" y="280" width="58" height="40" rx="4" fill="#2f8f5b"/>
+<circle cx="112" cy="300" r="10" fill="#d7d7d7" stroke="#888" stroke-width="1.5"/>
+<line x1="105" y1="293" x2="119" y2="307" stroke="#777" stroke-width="2.5"/>
+<text x="136" y="307" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">−</text>
+<text x="300" y="286" font-size="13" fill="#111" text-anchor="middle" font-weight="700">black wire</text>
+<text x="40" y="340" font-size="12" fill="#444" text-anchor="start" font-weight="400">screw terminal −</text>
+<text x="300" y="386" font-size="13" fill="#111" text-anchor="middle" font-weight="700">Data Out: not used.</text>
+<text x="300" y="404" font-size="12" fill="#555" text-anchor="middle" font-weight="400">Clip it short and cover it</text>
+<text x="300" y="420" font-size="12" fill="#555" text-anchor="middle" font-weight="400">with heat shrink.</text>
+<text x="40" y="172" font-size="1" fill="#222" text-anchor="start" font-weight="400"></text>
+<rect x="30" y="450" width="600" height="130" rx="10" fill="#f4f6f8" stroke="#ccd3db"/>
+<text x="46" y="474" font-size="14" fill="#111" text-anchor="start" font-weight="700">Where the plugs go on the Pi (SD-card end on the left)</text>
+<rect x="62" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="87" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">2</text>
+<rect x="62" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="87" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">1</text>
+<rect x="114" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="139" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">4</text>
+<rect x="114" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="139" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">3</text>
+<rect x="166" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="191" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">6</text>
+<rect x="166" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="191" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">5</text>
+<rect x="218" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="243" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">8</text>
+<rect x="218" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="243" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">7</text>
+<rect x="270" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="295" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">10</text>
+<rect x="270" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="295" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">9</text>
+<rect x="322" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="347" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">12</text>
+<rect x="322" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="347" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">11</text>
+<rect x="374" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="399" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">14</text>
+<rect x="374" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="399" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">13</text>
+<rect x="426" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="451" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">16</text>
+<rect x="426" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="451" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">15</text>
+<rect x="478" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="503" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">18</text>
+<rect x="478" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="503" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">17</text>
+<rect x="530" y="504" width="16" height="16" fill="#d9b44a"/>
+<text x="555" y="517" font-size="11" fill="#333" text-anchor="start" font-weight="700">20</text>
+<rect x="530" y="542" width="16" height="16" fill="#d9b44a"/>
+<text x="555" y="555" font-size="11" fill="#333" text-anchor="start" font-weight="700">19</text>
+<circle cx="70" cy="512" r="13" fill="none" stroke="#d42a2a" stroke-width="4"/>
+<circle cx="174" cy="512" r="13" fill="none" stroke="#1c1c1c" stroke-width="4"/>
+<circle cx="538" cy="550" r="13" fill="none" stroke="#e0a800" stroke-width="4"/>
+<text x="46" y="574" font-size="11" fill="#777" text-anchor="start" font-weight="400">board edge is above the top row</text>
+<text x="660" y="490" font-size="13" fill="#d42a2a" text-anchor="start" font-weight="700">pin 2: red (5 V)</text>
+<text x="660" y="512" font-size="13" fill="#111" text-anchor="start" font-weight="700">pin 6: black (GND)</text>
+<text x="660" y="534" font-size="13" fill="#8a6500" text-anchor="start" font-weight="700">pin 19: yellow (data)</text>
+<text x="660" y="562" font-size="12" fill="#555" text-anchor="start" font-weight="400">Check the leg order against</text>
+<text x="660" y="578" font-size="12" fill="#555" text-anchor="start" font-weight="400">your LED's listing first.</text>
+</svg>

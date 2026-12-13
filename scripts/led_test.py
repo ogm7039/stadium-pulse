@@ -5,7 +5,7 @@ Drives the LEDs from the Pi's SPI data pin (GPIO10 = physical pin 19) with
 only the ``spidev`` module, so it works before Stadium Pulse is installed:
 
     sudo apt install -y python3-spidev
-    python3 scripts/led_test.py                        # the 2 hockey goal lamps
+    python3 scripts/led_test.py                        # the hockey goal light
     python3 scripts/led_test.py --count 30 --order GRB # a WS2812B strip
 
 SPI must be enabled and the core clock fixed in /boot/firmware/config.txt
@@ -78,10 +78,13 @@ def run(leds: Leds) -> None:
     for name, color in (("RED", RED), ("GREEN", GREEN), ("BLUE", BLUE)):
         leds.fill(color)
         step(f"Every LED should be {name}.")
-    for i in range(leds.count):
+    if leds.count == 1:
+        leds.fill(WHITE)
+        step("The LED should be WHITE.", 2.0)
+    for i in range(leds.count if leds.count > 1 else 0):
         leds.show([WHITE if j == i else OFF for j in range(leds.count)])
         step(f"Only LED {i + 1} (counting from the Pi) should be WHITE.", 2.0)
-    print("Goal! Red strobe on every LED for 5 seconds.", flush=True)
+    print("Goal! 5 seconds of red strobe.", flush=True)
     end = time.monotonic() + 5
     while time.monotonic() < end:
         leds.fill(RED)
@@ -92,7 +95,7 @@ def run(leds: Leds) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--count", type=int, default=2, help="number of LEDs (default 2)")
+    parser.add_argument("--count", type=int, default=1, help="number of LEDs (default 1)")
     parser.add_argument("--order", default="RGB", choices=["RGB", "GRB"],
                         help="colour order: RGB for PL9823 5 mm LEDs (default), GRB for WS2812B strips")
     parser.add_argument("--brightness", type=int, default=30, help="percent, default 30")

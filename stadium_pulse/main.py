@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import socket
 import sys
 
 import uvicorn
@@ -58,9 +59,39 @@ def main(argv: list[str] | None = None) -> int:
         logging.getLogger(__name__).warning(
             "no STADIUM_PULSE_ADMIN_TOKEN set: anyone on the network can change settings")
 
-    uvicorn.run(create_app(runtime), host=config.web.host, port=config.web.port,
-                log_config=None, access_log=False, timeout_graceful_shutdown=5)
+    try:
+        sockets = [bind(config.web.host, config.web.port)]
+    except OSError as exc:
+        print(f"can't listen on {config.web.host}:{config.web.port}: {exc}", file=sys.stderr)
+        return 1
+    portal = config.wifi.portal_port
+    if config.wifi.backend == "networkmanager" and portal and portal != config.web.port:
+        # Phones look for the setup page on the normal web port (80). Needs
+        # CAP_NET_BIND_SERVICE, which the systemd unit grants.
+        try:
+            sockets.append(bind(config.web.host, portal))
+        except OSError as exc:
+            logging.getLogger(__name__).warning(
+                "can't listen on port %s (%s): phones won't open the WiFi setup page by "
+                "themselves; it is still at http://10.42.0.1:%s/setup.html",
+                portal, exc, config.web.port)
+    server = uvicorn.Server(uvicorn.Config(create_app(runtime), log_config=None,
+                                           access_log=False, timeout_graceful_shutdown=5))
+    server.run(sockets=sockets)
     return 0
+
+
+def bind(host: str, port: int) -> socket.socket:
+    sock = socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET, socket.SOCK_STREAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        sock.bind((host, port))
+    except OSError:
+        sock.close()
+        raise
+    sock.listen(128)
+    logging.getLogger(__name__).info("listening on http://%s:%s", host, port)
+    return sock
 
 
 if __name__ == "__main__":

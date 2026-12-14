@@ -25,7 +25,7 @@ echo "==> packages"
 # (pydantic-core is Rust) is slow on a Pi Zero 2 W and impractical on the
 # single-core original Zero W. The virtualenv below sees them.
 apt-get update -qq
-apt-get install -y -qq python3 python3-venv rsync \
+apt-get install -y -qq python3 python3-venv rsync network-manager dnsmasq-base polkitd \
   python3-pil python3-yaml python3-pydantic python3-fastapi python3-uvicorn \
   python3-websockets python3-httpx
 
@@ -40,9 +40,33 @@ rsync -a --delete --exclude .git --exclude .venv --exclude var --exclude '__pyca
 echo "==> device config"
 mkdir -p "$DEST/config"
 if [[ ! -f "$DEST/config/device.yaml" ]]; then
-  cp "$SRC/config/example.yaml" "$DEST/config/device.yaml"
+  # Same as the example, except that WiFi setup uses the real WiFi.
+  sed 's/^  backend: simulator   # install_pi.sh sets networkmanager$/  backend: networkmanager/' \
+    "$SRC/config/example.yaml" > "$DEST/config/device.yaml"
+  grep -q '^  backend: networkmanager$' "$DEST/config/device.yaml" \
+    || { echo "could not switch wifi.backend to networkmanager in device.yaml" >&2; exit 1; }
   echo "    created $DEST/config/device.yaml from the example - edit it to taste"
 fi
+
+echo "==> WiFi setup"
+# While the box runs its setup network, every DNS name points at the box, so a
+# phone that joins it opens the setup page by itself.
+mkdir -p /etc/NetworkManager/dnsmasq-shared.d
+cat > /etc/NetworkManager/dnsmasq-shared.d/stadium-pulse.conf <<'CONF'
+# Stadium Pulse WiFi setup (captive portal): answer every name with the box.
+address=/#/10.42.0.1
+CONF
+# Let the service user manage WiFi through NetworkManager (start the setup
+# network, join the network picked on the setup page).
+mkdir -p /etc/polkit-1/rules.d
+cat > /etc/polkit-1/rules.d/50-stadium-pulse.rules <<'RULES'
+// Stadium Pulse: the scoreboard service may manage WiFi (scripts/install_pi.sh).
+polkit.addRule(function (action, subject) {
+  if (action.id.indexOf("org.freedesktop.NetworkManager.") === 0 && subject.user === "stadium") {
+    return polkit.Result.YES;
+  }
+});
+RULES
 
 echo "==> virtualenv"
 python3 -m venv --system-site-packages "$DEST/.venv"

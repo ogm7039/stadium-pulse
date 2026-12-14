@@ -15,6 +15,8 @@ from stadium_pulse.core.game_selection import Selection
 from stadium_pulse.display.browser_simulator import SimulatorSink
 from stadium_pulse.display.theme import HEIGHT, WIDTH
 from stadium_pulse.models import GameRef, Sport
+from stadium_pulse.network.service import SetupNotActiveError, WifiService
+from stadium_pulse.network.simulated import SimulatedWifi
 from stadium_pulse.providers.base import GameNotFoundError
 from stadium_pulse.services.runtime import Runtime
 from stadium_pulse.services.simulation import SimulationUnavailableError
@@ -58,6 +60,16 @@ class MessageBody(_Body):
 
 class EmptyBody(_Body):
     pass
+
+
+class JoinBody(_Body):
+    ssid: str = Field(min_length=1, max_length=32)
+    # Empty for an open network; WPA passwords are 8 to 63 characters.
+    password: str = Field(default="", max_length=63, pattern=r"^$|^[ -~]{8,63}$")
+
+
+class RouterBody(_Body):
+    on: bool
 
 
 def build_router(runtime: Runtime) -> APIRouter:
@@ -149,6 +161,45 @@ def build_router(runtime: Runtime) -> APIRouter:
     async def show_message(body: MessageBody) -> dict[str, object]:
         runtime.display.show_message([body.text.upper()[:16]], body.seconds)
         return {"shown": True}
+
+    # -- WiFi setup ---------------------------------------------------------
+    def _wifi() -> WifiService:
+        if runtime.wifi is None:
+            raise HTTPException(404, "WiFi setup is off (wifi.backend: none)")
+        return runtime.wifi
+
+    @router.get("/api/wifi")
+    async def wifi_status(setup: bool = False) -> dict[str, object]:
+        wifi = _wifi()
+        if setup and wifi.setup_active:
+            wifi.page_seen()  # someone is setting up: keep the setup network up
+        return wifi.status()
+
+    # No admin token: this is how the recipient sets the box up, and it only
+    # works while the setup network is up, i.e. for someone standing next to it.
+    @router.post("/api/wifi/join")
+    async def wifi_join(body: JoinBody) -> dict[str, object]:
+        wifi = _wifi()
+        try:
+            wifi.request_join(body.ssid, body.password or None)
+        except SetupNotActiveError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        runtime.publish_state()
+        return {"joining": body.ssid}
+
+    @router.post("/api/wifi/setup", dependencies=[admin])
+    async def wifi_setup(_: EmptyBody) -> dict[str, object]:
+        _wifi().request_setup()
+        return {"setup": "starting"}
+
+    @router.post("/api/wifi/simulate", dependencies=[admin])
+    async def wifi_simulate(body: RouterBody) -> dict[str, object]:
+        backend = _wifi().backend
+        if not isinstance(backend, SimulatedWifi):
+            raise HTTPException(409, "only the simulated WiFi has a pretend router")
+        backend.router_on = body.on
+        runtime.publish_state()
+        return {"router_on": body.on}
 
     # -- simulation -------------------------------------------------------
     def _sim(fn):  # noqa: ANN001, ANN202

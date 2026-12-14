@@ -45,4 +45,13 @@ web:
   host: 0.0.0.0
   port: 8080
 
+# WiFi setup for boxes away from home: after offline_grace_seconds without WiFi the
+# box starts its own network (setup_ssid); join it from a phone and a page opens to
+# pick the home WiFi. In the simulator, every secured network's password is "password".
+wifi:
+  backend: simulator   # install_pi.sh sets networkmanager
+  setup_ssid: Stadium Pulse Setup
+  offline_grace_seconds: 120
+  retry_minutes: 5
+
 state_dir: var

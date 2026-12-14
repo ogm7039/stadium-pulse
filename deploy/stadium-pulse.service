@@ -28,6 +28,10 @@ TimeoutStopSec=20
 # Exit code 2 = invalid configuration; restarting will not fix it.
 RestartPreventExitStatus=2
 
+# Port 80 too, where phones look for the WiFi setup page.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
 # Hardening (relax if a hardware driver needs more device access).
 NoNewPrivileges=true
 ProtectSystem=strict

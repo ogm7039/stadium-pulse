@@ -21,6 +21,7 @@ from stadium_pulse.display.board import (
     FieldBar,
     FootballPanel,
     HockeyPanel,
+    Notice,
     Panel,
     StatusPanel,
     TeamRow,
@@ -32,6 +33,7 @@ from stadium_pulse.display.theme import (
     DIM,
     GRAY,
     HEIGHT,
+    INK,
     LIGHT,
     RGB,
     TURF,
@@ -251,7 +253,39 @@ def _pill(canvas: _Canvas, cx: int, cy: int, text: str, fill: RGB, football: boo
         canvas.text((cx, cy), text, PILL_TEXT, ink)
 
 
+def _notice(canvas: _Canvas, n: Notice) -> None:
+    usable = WIDTH - 80
+    y = 120
+    canvas.text((WIDTH // 2, y), n.title, _fit(canvas, n.title, 68, usable, "bold"), WHITE, "bold")
+    y += 100
+    for line in n.lines:
+        canvas.text((WIDTH // 2, y), line, _fit(canvas, line, 40, usable), LIGHT)
+        y += 54
+    if n.highlight:
+        size = _fit(canvas, n.highlight, 46, usable - 60, "bold")
+        half = canvas.text_width(n.highlight, size, "bold") // 2 + 30
+        y += 20
+        canvas.rounded(WIDTH // 2 - half, y - 38, WIDTH // 2 + half, y + 38, 38, YELLOW)
+        canvas.text((WIDTH // 2, y), n.highlight, size, INK, "bold")
+        y += 80
+    for line in n.after:
+        canvas.text((WIDTH // 2, y), line, _fit(canvas, line, 40, usable), LIGHT)
+        y += 54
+    if n.warning:
+        canvas.text((WIDTH // 2, HEIGHT - 70), n.warning, _fit(canvas, n.warning, 34, usable), AMBER)
+
+
+def _fit(canvas: _Canvas, text: str, size: int, width: int, weight: str = "semibold") -> int:
+    """The largest size up to ``size`` at which ``text`` fits ``width``."""
+    while size > 20 and canvas.text_width(text, size, weight) > width:
+        size -= 2
+    return size
+
+
 def _full_screen(canvas: _Canvas, board: Board) -> None:
+    if board.notice:
+        _notice(canvas, board.notice)
+        return
     if board.clock:
         canvas.text((WIDTH // 2, HEIGHT // 2 - 40), board.clock, 180, WHITE, "bold")
         for index, line in enumerate(board.lines):

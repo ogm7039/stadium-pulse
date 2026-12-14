@@ -113,10 +113,33 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
 | GET/PUT | `/api/settings` | favorite teams, brightness |
 | POST | `/api/lighting/effect`, `/api/lighting/reset`, `/api/display/message` | test the light (`{"effect":"score"}`), show a message |
 | POST | `/api/sim/advance`, `/reset`, `/outage`, `/autoplay` | simulation control |
+| GET | `/api/wifi` | WiFi state, setup network, scanned networks |
+| POST | `/api/wifi/join` | `{"ssid":…, "password":…}`: **no token needed**, only works while the setup network is up |
+| POST | `/api/wifi/setup`, `/api/wifi/simulate` | start WiFi setup now; switch the simulator's pretend router |
 | WS | `/ws` | pushes state JSON, lighting frames, events and binary PNG screen frames |
 
 Write requests must be `application/json` (blocks cross-site form posts). They also need
 `X-Admin-Token` when a token is configured.
+
+## WiFi setup (boxes given as gifts)
+
+A box can't know the recipient's WiFi in advance. When it has been off WiFi for
+`wifi.offline_grace_seconds` (2 min), it starts its own open network,
+**Stadium Pulse Setup**, and the screen says to join it from a phone. The phone then
+opens the setup page by itself (a captive portal, like hotel WiFi): pick the network,
+type the password, Connect.
+
+- A wrong password brings the setup network back, with the reason on the page and the screen.
+- Every `wifi.retry_minutes` (5) it briefly tries the networks it already knows, so a
+  router that restarts slower than the box after a power cut doesn't leave it stuck in
+  setup. It doesn't do that while someone has the setup page open.
+- You can also add a network ahead of time over SSH:
+  `sudo nmcli connection add type wifi con-name gift ssid "Their WiFi" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "password"`.
+
+Code: `stadium_pulse/network/` (`service.py` decides, `nmcli.py` talks to NetworkManager,
+`simulated.py` pretends), `api/captive.py`, `web/setup.html`. In the simulator, the WiFi
+card has a pretend router switch and a button to start setup; every password is `password`.
+**Not yet tried on a real Pi.**
 
 ## Raspberry Pi deployment
 

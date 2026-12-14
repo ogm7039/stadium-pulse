@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from stadium_pulse import __version__
+from stadium_pulse.api.captive import CaptivePortalMiddleware
 from stadium_pulse.api.routes import build_router
 from stadium_pulse.api.security import SecurityMiddleware
 from stadium_pulse.services.runtime import Runtime
@@ -30,6 +31,7 @@ def create_app(runtime: Runtime, run_background: bool = True) -> FastAPI:
     app = FastAPI(title="Stadium Pulse", version=__version__, lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(SecurityMiddleware)
+    app.add_middleware(CaptivePortalMiddleware, runtime=runtime)
     app.include_router(build_router(runtime))
     app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
     app.state.runtime = runtime

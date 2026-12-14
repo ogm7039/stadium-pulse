@@ -27,6 +27,9 @@ from stadium_pulse.lighting.base import LightingController, LightingFrame, Light
 from stadium_pulse.lighting.outputs import SimulatedLightingOutput, SpiLightingOutput
 from stadium_pulse.lighting.score_light import ScoreLight
 from stadium_pulse.models import Sport
+from stadium_pulse.network.base import WifiBackend
+from stadium_pulse.network.notice import wifi_notice
+from stadium_pulse.network.service import WifiService
 from stadium_pulse.providers.base import GameProvider
 from stadium_pulse.providers.mlb import MlbStatsProvider
 from stadium_pulse.providers.nfl import EspnNflProvider
@@ -40,6 +43,7 @@ from stadium_pulse.sports.registry import default_rules
 log = logging.getLogger(__name__)
 
 LIGHTING_TICK_SECONDS = 0.05
+WIFI_TICK_SECONDS = 2.0  # the service itself decides how often to ask the system
 
 
 LIVE_PROVIDERS = {
@@ -74,6 +78,18 @@ def build_lighting_output(config: AppConfig) -> LightingOutput:
     return SpiLightingOutput()
 
 
+def build_wifi_backend(config: AppConfig) -> WifiBackend | None:
+    if config.wifi.backend == "none":
+        return None
+    if config.wifi.backend == "simulator":
+        from stadium_pulse.network.simulated import SimulatedWifi
+
+        return SimulatedWifi()
+    from stadium_pulse.network.nmcli import NetworkManagerWifi
+
+    return NetworkManagerWifi(config.wifi.interface)
+
+
 class Runtime:
     def __init__(
         self,
@@ -102,6 +118,9 @@ class Runtime:
             favorites=lambda: self.settings.current.favorite_teams,
             final_hold=timedelta(minutes=config.selection.final_hold_minutes),
         )
+        backend = build_wifi_backend(config)
+        self.wifi = (WifiService(backend, config.wifi, self.clock, on_change=self.publish_state)
+                     if backend is not None else None)
         self.tz: tzinfo | None = ZoneInfo(config.device.timezone) if config.device.timezone else None
 
         self.display_sink = build_display_sink(config)
@@ -114,6 +133,7 @@ class Runtime:
             brightness=lambda: self.settings.current.brightness,
             logos=logos.get if logos else None,
             logos_version=(lambda: logos.version) if logos else (lambda: None),
+            notice=self._screen_notice,
         )
         self.lighting = LightingController(
             ScoreLight(self.clock, favorites=lambda: self.settings.current.favorite_teams),
@@ -147,6 +167,9 @@ class Runtime:
             self._tasks.append(asyncio.create_task(self.simulation.run_autoplay(), name="autoplay"))
         if self.logos is not None:
             self._tasks.append(asyncio.create_task(self._logo_loop(), name="logos"))
+        if self.wifi is not None:
+            self._tasks.append(asyncio.create_task(
+                self._every(WIFI_TICK_SECONDS, self.wifi.tick, "wifi"), name="wifi"))
 
     async def stop(self) -> None:
         log.info("shutting down")
@@ -218,6 +241,7 @@ class Runtime:
             "simulation": self.simulation.status(),
             "settings": self.settings.current.model_dump(mode="json"),
             "auth_required": self.config.admin_token is not None,
+            "wifi": self.wifi.status() if self.wifi is not None else None,
         }
 
     # -- internals --------------------------------------------------------
@@ -225,6 +249,9 @@ class Runtime:
         tz = self.tz or self.clock.now().astimezone().tzinfo
         assert tz is not None
         return RenderSettings(tz=tz)
+
+    def _screen_notice(self):  # noqa: ANN202
+        return wifi_notice(self.wifi) if self.wifi is not None else None
 
     def _on_view(self, view: GameView) -> None:
         self.display.set_view(view)

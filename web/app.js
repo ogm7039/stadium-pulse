@@ -174,6 +174,33 @@ function simTarget() {
   return ref && state.simulation.sports[ref.sport] ? ref : null;
 }
 
+// ------------------------------------------------------------------- wifi --
+const WIFI_MODES = {
+  starting: "Checking…",
+  online: "Connected",
+  offline: "Not connected (setup starts after the grace period)",
+  setup: "Setup network is up",
+  joining: "Joining",
+  retrying: "Trying saved networks",
+};
+
+function renderWifi() {
+  const w = state.wifi;
+  $("wifi-card").hidden = !w;
+  if (!w) return;
+  let text = WIFI_MODES[w.mode] || w.mode;
+  if (w.mode === "online" && w.ssid) text += ` to ${w.ssid}`;
+  if (w.mode === "setup") text += `: “${w.setup_ssid}”`;
+  if (w.mode === "joining" && w.joining) text += ` ${w.joining}…`;
+  $("wifi-status").textContent = text;
+  $("wifi-error").hidden = !w.error;
+  $("wifi-error").textContent = w.error || "";
+  $("wifi-setup").disabled = w.mode === "setup" || w.mode === "joining";
+  const sim = w.backend === "simulator";
+  $("wifi-sim").hidden = $("wifi-hint").hidden = !sim;
+  if (sim && w.router_on !== undefined) $("wifi-router").checked = w.router_on;
+}
+
 // ------------------------------------------------------------- game state --
 function renderState() {
   const dl = $("state-table");
@@ -265,6 +292,7 @@ function renderAll() {
   renderLightsLayout();
   renderGames();
   renderSim();
+  renderWifi();
   renderState();
   renderEvents(state.events);
   renderSettings();
@@ -300,6 +328,11 @@ setInterval(() => {
 }, 15000);
 
 // ---------------------------------------------------------------- wiring --
+$("wifi-setup").addEventListener("click", () =>
+  act(api("POST", "/api/wifi/setup", {}), "Starting WiFi setup…"));
+$("wifi-router").addEventListener("change", (e) =>
+  act(api("POST", "/api/wifi/simulate", { on: e.target.checked }),
+    e.target.checked ? "Router on" : "Router off: setup starts after the grace period"));
 $("auto-mode").addEventListener("change", (e) => {
   if (e.target.checked) act(api("PUT", "/api/selection", { mode: "auto" }), "Auto selection on");
   else {

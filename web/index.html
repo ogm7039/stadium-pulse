@@ -69,6 +69,21 @@
       <div id="sim-outages" class="row wrap"></div>
     </section>
 
+    <section class="card card-wifi" id="wifi-card" hidden>
+      <h2>WiFi</h2>
+      <p id="wifi-status">—</p>
+      <p id="wifi-error" class="error" hidden></p>
+      <div class="button-row">
+        <button id="wifi-setup" type="button" class="secondary">Start WiFi setup now</button>
+        <a id="wifi-page" href="setup.html" target="_blank" rel="noopener">Open the setup page (what a phone sees)</a>
+      </div>
+      <div id="wifi-sim" class="row wrap" hidden>
+        <label class="switch"><input id="wifi-router" type="checkbox"> <span>Pretend home router is on</span></label>
+      </div>
+      <p id="wifi-hint" class="muted small" hidden>Turn the router off: after the grace period the box starts
+        its setup network. On the setup page, pick “Neighbors”; every password is <code>password</code>.</p>
+    </section>
+
     <section class="card card-state">
       <h2>Game state</h2>
       <dl id="state-table" class="kv"></dl>

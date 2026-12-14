@@ -19,7 +19,7 @@ from PIL import Image, ImageEnhance
 
 from stadium_pulse.core.clock import Clock
 from stadium_pulse.core.orchestrator import GameView
-from stadium_pulse.display.board import RenderSettings, build_board
+from stadium_pulse.display.board import Board, Notice, RenderSettings, build_board
 from stadium_pulse.display.render import LogoLookup, render_board
 from stadium_pulse.display.theme import BLACK, HEIGHT, WIDTH
 
@@ -57,6 +57,7 @@ class DisplayController:
         brightness: Callable[[], int],
         logos: LogoLookup | None = None,
         logos_version: Callable[[], Hashable] = lambda: None,
+        notice: Callable[[], Notice | None] = lambda: None,
     ) -> None:
         self._sink = sink
         self._clock = clock
@@ -64,6 +65,7 @@ class DisplayController:
         self._brightness = brightness
         self._logos = logos
         self._logos_version = logos_version
+        self._notice = notice  # e.g. WiFi setup instructions; wins over the game
         self._view: GameView | None = None
         self._message: tuple[list[str], datetime] | None = None
         self._last_key: Hashable | None = None
@@ -86,8 +88,9 @@ class DisplayController:
         now = self._clock.now()
         if self._message and now >= self._message[1]:
             self._message = None
-        board = build_board(self._view, now, self._settings(),
-                            self._message[0] if self._message else None)
+        notice = self._notice()
+        board = Board(notice=notice) if notice else build_board(
+            self._view, now, self._settings(), self._message[0] if self._message else None)
         brightness = self._brightness()
 
         def render() -> Image.Image:

@@ -108,6 +108,17 @@ Panel = StatusPanel | BaseballPanel | HockeyPanel | FootballPanel
 
 
 @dataclass(frozen=True)
+class Notice:
+    """A full-screen notice instead of the scoreboard (WiFi setup)."""
+
+    title: str
+    lines: tuple[str, ...] = ()  # instructions above the highlight
+    highlight: str | None = None  # e.g. the setup network's name, in a pill
+    after: tuple[str, ...] = ()  # lines under the highlight
+    warning: str | None = None  # e.g. why the last attempt failed
+
+
+@dataclass(frozen=True)
 class Board:
     rows: tuple[TeamRow, TeamRow] | None = None  # away, home
     panel: Panel | None = None
@@ -115,6 +126,7 @@ class Board:
     # Full-screen alternatives to the scoreboard:
     lines: tuple[str, ...] = field(default_factory=tuple)
     clock: str | None = None
+    notice: Notice | None = None
 
 
 # -- building ------------------------------------------------------------------

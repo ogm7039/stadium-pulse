@@ -74,7 +74,7 @@ h2 { font-size: 1rem; margin-bottom: 10px; display: flex; gap: 8px; align-items:
   .card-display { grid-column: span 7; }
   .card-lights { grid-column: span 5; }
   .card-games { grid-column: span 7; grid-row: span 2; }
-  .card-sim, .card-state { grid-column: span 5; }
+  .card-sim, .card-state, .card-wifi { grid-column: span 5; }
   .card-events { grid-column: span 6; }
   .card-settings { grid-column: span 6; }
 }

@@ -102,6 +102,21 @@ class SimulationConfig(_Strict):
     autoplay_interval_seconds: float = Field(default=4.0, ge=0.5, le=600)
 
 
+class WifiConfig(_Strict):
+    # "networkmanager": the Pi (set by install_pi.sh). "simulator": pretend WiFi in the
+    # web UI. "none": leave the WiFi alone (development without the simulator).
+    backend: Literal["none", "simulator", "networkmanager"] = "none"
+    interface: str = Field(default="wlan0", pattern=r"^[A-Za-z0-9_-]{1,15}$")
+    # The box's own network for setting up WiFi, started when it has been offline this long.
+    setup_ssid: str = Field(default="Stadium Pulse Setup", min_length=1, max_length=32)
+    setup_password: str | None = Field(default=None, min_length=8, max_length=63)  # None = open
+    offline_grace_seconds: float = Field(default=120.0, ge=10, le=3600)
+    # While the setup network is up, try the saved networks again this often.
+    retry_minutes: float = Field(default=5.0, ge=1, le=120)
+    # Phones open the setup page when plain web requests (port 80) reach it.
+    portal_port: int | None = Field(default=80, ge=1, le=65535)
+
+
 class WebConfig(_Strict):
     host: str = "0.0.0.0"
     port: int = Field(default=8080, ge=1, le=65535)
@@ -116,6 +131,7 @@ class AppConfig(_Strict):
     selection: SelectionConfig = Field(default_factory=SelectionConfig)
     simulation: SimulationConfig = Field(default_factory=SimulationConfig)
     web: WebConfig = Field(default_factory=WebConfig)
+    wifi: WifiConfig = Field(default_factory=WifiConfig)
     state_dir: Path = Path("var")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     # Never read from YAML: secrets come from the environment only.

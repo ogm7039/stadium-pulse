@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stadium Pulse WiFi setup</title>
+  <link rel="stylesheet" href="setup.css">
+  <script src="setup.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Connect your scoreboard to WiFi</h1>
+
+    <section id="pick">
+      <p class="lead">Pick your home WiFi network:</p>
+      <p id="error" class="error" hidden></p>
+      <div id="networks" class="networks"></div>
+      <form id="join-form" autocomplete="off">
+        <label id="ssid-label" hidden>Network name
+          <input id="ssid" type="text" maxlength="32" autocapitalize="off" spellcheck="false">
+        </label>
+        <label id="password-label" hidden>Password
+          <input id="password" type="password" maxlength="63" autocapitalize="off" spellcheck="false">
+        </label>
+        <label id="show-label" class="check" hidden>
+          <input id="show-password" type="checkbox"> Show password
+        </label>
+        <button id="connect" type="submit" disabled>Connect</button>
+      </form>
+      <p class="hint">Only 2.4 GHz networks work, and not ones with a sign-in page (hotels, dorms).</p>
+    </section>
+
+    <section id="joining" hidden>
+      <p class="lead">Connecting to <strong id="joining-ssid"></strong>…</p>
+      <p>Your phone will leave this setup network now. That's normal.</p>
+      <p>Look at the scoreboard: it says <strong>WIFI CONNECTED</strong> when it worked, then
+        shows the scores.</p>
+      <p>If the password was wrong, <strong id="setup-ssid">Stadium Pulse Setup</strong> comes back in about a
+        minute. Join it again and this page reopens with what went wrong.</p>
+    </section>
+
+    <section id="not-setup" hidden>
+      <p class="lead">The scoreboard isn't in WiFi setup right now.</p>
+      <p id="not-setup-detail"></p>
+    </section>
+  </main>
+</body>
+</html>

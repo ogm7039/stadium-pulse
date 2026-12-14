@@ -5,16 +5,15 @@ from pathlib import Path
 import pytest
 import yaml
 
-from stadium_pulse.config import ConfigError, Edition, load_config
+from stadium_pulse.config import ConfigError, load_config
 from stadium_pulse.models import Sport
 from tests.conftest import CONFIG_DIR
 
 
-@pytest.mark.parametrize("name", ["hockey", "football", "baseball"])
-def test_example_configs_load(name: str) -> None:
-    config = load_config(CONFIG_DIR / f"{name}.example.yaml", env={})
-    assert config.device.edition == Edition(name)
-    assert config.sport_order[0] == config.device.edition.sport
+def test_example_config_loads() -> None:
+    config = load_config(CONFIG_DIR / "example.yaml", env={})
+    assert config.sport_order == [Sport.NHL, Sport.NFL, Sport.MLB]
+    assert config.lighting.backend == "simulator"
 
 
 def _write(tmp_path: Path, data: dict) -> Path:
@@ -23,31 +22,42 @@ def _write(tmp_path: Path, data: dict) -> Path:
     return path
 
 
-MINIMAL = {"device": {"edition": "hockey"}, "sports": [{"sport": "nhl"}]}
+MINIMAL = {"sports": [{"sport": "nhl"}]}
 
 
 def test_minimal_config_defaults(tmp_path: Path) -> None:
     config = load_config(_write(tmp_path, MINIMAL), env={})
-    assert config.primary_sport is Sport.NHL
+    assert config.sport_order == [Sport.NHL]
+    assert config.device.name == "Stadium Pulse"
     assert config.admin_token is None
-    assert config.lighting.football.field_leds == 100
+    assert config.lighting.backend == "simulator"
+    assert config.selection.final_hold_minutes == 180
 
 
-def test_primary_sport_first_even_if_listed_later(tmp_path: Path) -> None:
-    data = {"device": {"edition": "baseball"}, "sports": [{"sport": "nhl"}, {"sport": "mlb"}]}
+def test_sports_always_hockey_then_football_then_baseball(tmp_path: Path) -> None:
+    data = {"sports": [{"sport": "mlb"}, {"sport": "nhl"}, {"sport": "nfl"}]}
     config = load_config(_write(tmp_path, data), env={})
-    assert config.sport_order == [Sport.MLB, Sport.NHL]
+    assert config.sport_order == [Sport.NHL, Sport.NFL, Sport.MLB]
+
+
+def test_old_edition_configs_are_rejected(tmp_path: Path) -> None:
+    # Editions are gone: an old per-sport config fails loudly instead of half-working.
+    with pytest.raises(ConfigError, match="edition"):
+        load_config(_write(tmp_path, {"device": {"edition": "hockey"}, **MINIMAL}), env={})
+    with pytest.raises(ConfigError, match="hockey"):
+        load_config(_write(tmp_path, {**MINIMAL, "lighting": {"hockey": {}}}), env={})
 
 
 @pytest.mark.parametrize(
     "data, message",
     [
-        ({"device": {"edition": "hockey"}, "sports": [{"sport": "nfl"}]}, "requires sport"),
-        ({"device": {"edition": "curling"}, "sports": [{"sport": "nhl"}]}, "edition"),
+        ({"sports": [{"sport": "curling"}]}, "sport"),
+        ({"sports": []}, "sports"),
         ({**MINIMAL, "sports": [{"sport": "nhl"}, {"sport": "nhl"}]}, "only once"),
         ({**MINIMAL, "surprise": 1}, "surprise"),
         ({**MINIMAL, "display": {"brightness": 500}}, "brightness"),
-        ({**MINIMAL, "device": {"edition": "hockey", "timezone": "Mars/Base"}}, "timezone"),
+        ({**MINIMAL, "device": {"timezone": "Mars/Base"}}, "timezone"),
+        ({**MINIMAL, "lighting": {"backend": "serial"}}, "backend"),
         ({**MINIMAL, "sports": [{"sport": "nhl", "favorite_teams": ["B O S"]}]}, "abbreviation"),
         ({**MINIMAL, "polling": {"live_interval_seconds": 30, "stale_after_seconds": 20}}, "stale"),
     ],

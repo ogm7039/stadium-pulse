@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -11,21 +10,22 @@ from stadium_pulse.config import AppConfig
 from stadium_pulse.core.persistence import JsonStore
 from stadium_pulse.models import Sport
 
+# Settings from earlier versions: the screen celebration, the per-sport lights.
+RETIRED = {"celebration_seconds", "football_orientation", "goal_light_seconds"}
+
 
 class DeviceSettings(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     favorite_teams: dict[Sport, list[str]]
     brightness: int = Field(ge=5, le=100)
-    football_orientation: Literal["possession", "fixed"]
-    goal_light_seconds: float = Field(gt=0, le=120)
 
     @model_validator(mode="before")
     @classmethod
     def _drop_retired(cls, data: object) -> object:
-        # The screen no longer celebrates; older settings files still carry this.
+        # Older settings files still carry options that no longer exist.
         if isinstance(data, dict):
-            data = {k: v for k, v in data.items() if k != "celebration_seconds"}
+            data = {k: v for k, v in data.items() if k not in RETIRED}
         return data
 
     @field_validator("favorite_teams")
@@ -50,8 +50,6 @@ def defaults_from(config: AppConfig) -> DeviceSettings:
     return DeviceSettings(
         favorite_teams={s.sport: list(s.favorite_teams) for s in config.sports},
         brightness=config.display.brightness,
-        football_orientation=config.lighting.football.orientation,
-        goal_light_seconds=config.lighting.hockey.goal_light_seconds,
     )
 
 

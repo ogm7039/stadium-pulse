@@ -5,5 +5,5 @@ __pycache__/
 .env
 var/
 config/*.yaml
-!config/*.example.yaml
+!config/example.yaml
 .DS_Store

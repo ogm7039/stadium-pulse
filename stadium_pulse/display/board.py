@@ -4,9 +4,10 @@
 (texts, flags, colours). ``render.py`` draws it. Keeping the decisions here
 makes them testable as data and keeps the drawing code dumb.
 
-Layout, like a TV score bug: two team rows on the left (logo, abbreviation,
-score on the team colour), a sport-specific panel on the right. The screen
-does not flash or celebrate; the LEDs do that.
+Layout, like a TV score bug: two team rows on top (logo, abbreviation, score
+on the team colour), a sport-specific panel below: the baseball diamond with
+the runners, hockey period/clock/shots, the football field with the ball. The
+screen does not flash or celebrate; the red score light does that.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from stadium_pulse.models import (
     Team,
 )
 from stadium_pulse.display.theme import RGB, matchup_fills, text_on
-from stadium_pulse.sports.football.field import spot_label
+from stadium_pulse.sports.football.field import attack_direction, first_down_line, spot_label
 
 UNKNOWN = "?"
 
@@ -80,6 +81,19 @@ class HockeyPanel:
 
 
 @dataclass(frozen=True)
+class FieldBar:
+    """The field, home end zone on the left. Positions are 0..100 yards from it."""
+
+    ball: float | None
+    first_down: float | None
+    attack: int | None  # +1 = the offense moves right, -1 = left
+    left_zone: RGB  # home team's end zone colour
+    right_zone: RGB  # away team's
+    left_label: str  # home abbreviation, written in its end zone
+    right_label: str
+
+
+@dataclass(frozen=True)
 class FootballPanel:
     quarter: str  # "3RD", "OT", "?"
     clock: str | None
@@ -87,6 +101,7 @@ class FootballPanel:
     possession: Side | None
     down: str | None  # "2ND & 7", "1ST & GOAL"
     spot: str | None  # "GB 35", "50"
+    field: FieldBar | None = None
 
 
 Panel = StatusPanel | BaseballPanel | HockeyPanel | FootballPanel
@@ -128,11 +143,12 @@ def build_board(
                 fill=fills[side], text=text_on(fills[side]))
         for side in (Side.AWAY, Side.HOME)
     )
-    return Board(rows=rows, panel=_panel(game, now, settings),  # type: ignore[arg-type]
+    return Board(rows=rows, panel=_panel(game, now, settings, fills),  # type: ignore[arg-type]
                  footer=_footer(view.health.freshness))
 
 
-def _panel(game: Game, now: datetime, settings: RenderSettings) -> Panel:
+def _panel(game: Game, now: datetime, settings: RenderSettings,
+           fills: dict[Side, RGB]) -> Panel:
     status = game.status
     if status.is_upcoming:
         time_text, day = format_start(game.scheduled_start, now, settings.tz)
@@ -153,7 +169,7 @@ def _panel(game: Game, now: datetime, settings: RenderSettings) -> Panel:
     if isinstance(d, HockeyDetails):
         return _hockey(game, d)
     if isinstance(d, FootballDetails):
-        return _football(game, d)
+        return _football(game, d, fills)
     return StatusPanel(game.status_detail.upper() if game.status_detail else UNKNOWN)
 
 
@@ -196,7 +212,7 @@ def _strength(d: HockeyDetails) -> tuple[str | None, Side | None]:
     return ("POWER PLAY" if (big, small) == (5, 4) else f"{big} ON {small}"), side
 
 
-def _football(game: Game, d: FootballDetails) -> FootballPanel:
+def _football(game: Game, d: FootballDetails, fills: dict[Side, RGB]) -> FootballPanel:
     quarter = UNKNOWN if d.quarter is None else ("OT" if d.quarter == 5 else
                                                  f"{d.quarter - 4}OT" if d.quarter > 5 else
                                                  ordinal(d.quarter))
@@ -218,8 +234,12 @@ def _football(game: Game, d: FootballDetails) -> FootballPanel:
     if d.ball_yards_from_home_goal is not None:
         territory, line = spot_label(d.ball_yards_from_home_goal)
         spot = str(line) if territory is None else f"{game.team(territory).abbreviation} {line}"
+    field = FieldBar(ball=d.ball_yards_from_home_goal, first_down=first_down_line(d),
+                     attack=attack_direction(possession),
+                     left_zone=fills[Side.HOME], right_zone=fills[Side.AWAY],
+                     left_label=game.home.abbreviation, right_label=game.away.abbreviation)
     return FootballPanel(quarter=quarter, clock=d.clock or UNKNOWN, note=None,
-                         possession=possession, down=down, spot=spot)
+                         possession=possession, down=down, spot=spot, field=field)
 
 
 # -- small helpers ------------------------------------------------------------------

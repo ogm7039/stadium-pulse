@@ -67,66 +67,23 @@ function showFrame(png) {
   frameUrl = url;
 }
 
-function sizeCanvas(canvas, cssHeightFromWidth) {
-  const dpr = window.devicePixelRatio || 1;
-  const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
-  const h = Math.max(1, Math.round(cssHeightFromWidth(canvas.clientWidth) * dpr));
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-}
-
 // ----------------------------------------------------------------- lights --
 function renderLightsLayout() {
   const box = $("lights");
   box.replaceChildren();
-  const { channels, edition } = state.lighting;
-  $("lights-edition").textContent = `${edition} edition`;
-  const game = state.view.game;
-  const lamps = channels.filter((c) => c.kind === "lamp");
-  const bases = lamps.filter((c) => c.name.startsWith("base_"));
-  const others = lamps.filter((c) => !c.name.startsWith("base_"));
-
-  if (others.length) {
-    const row = el("div", { class: "lamp-row" });
-    for (const c of others) {
-      let label = c.label;
-      const side = c.name.endsWith("_home") ? "home" : c.name.endsWith("_away") ? "away" : null;
-      if (side && game && game.sport === "nhl") label += ` (${sideTeam(game, side).abbreviation})`;
-      row.append(el("div", { class: "lamp" }, el("div", { class: "lamp-bulb", "data-lamp": c.name }), el("span", { text: label })));
-    }
-    box.append(row);
+  const row = el("div", { class: "lamp-row" });
+  for (const c of state.lighting.channels) {
+    row.append(el("div", { class: "lamp" }, el("div", { class: "lamp-bulb", "data-lamp": c.name }), el("span", { text: c.label })));
   }
-  if (bases.length) {
-    const diamond = el("div", { class: "diamond" });
-    for (const c of bases) {
-      diamond.append(el("div", { class: `lamp pos-${c.name.slice(5)}` },
-        el("div", { class: "lamp-bulb base", "data-lamp": c.name }), el("span", { text: c.label })));
-    }
-    box.append(diamond);
-  }
-  for (const c of channels.filter((ch) => ch.kind === "strip")) {
-    box.append(el("div", { class: "strip-wrap" },
-      el("span", { class: "muted small", text: `${c.label} · ${c.length} LEDs` }),
-      el("canvas", { class: "strip", "data-strip": c.name, "data-length": c.length })));
-  }
+  box.append(row);
 
   const effects = $("effects");
   effects.replaceChildren();
   for (const name of state.lighting.effects) {
-    effects.append(el("button", { type: "button", class: "secondary", text: effectLabel(name, game),
+    effects.append(el("button", { type: "button", class: "secondary", text: "Test the light",
       onclick: () => act(api("POST", "/api/lighting/effect", { effect: name })) }));
   }
-  if (state.lighting.effects.length) {
-    effects.append(el("button", { type: "button", class: "ghost", text: "Stop effects",
-      onclick: () => act(api("POST", "/api/lighting/reset", {})) }));
-  }
   drawLighting(lastLighting || state.lighting.frame);
-}
-
-function effectLabel(name, game) {
-  const side = name.endsWith("_home") ? "home" : "away";
-  const team = game ? sideTeam(game, side).abbreviation : side;
-  const what = name.replace(/_(home|away)$/, "").replace(/_/g, " ");
-  return `Test ${what} (${team})`;
 }
 
 function drawLighting(frame) {
@@ -134,20 +91,6 @@ function drawLighting(frame) {
   lastLighting = frame;
   for (const node of document.querySelectorAll("[data-lamp]")) {
     node.classList.toggle("on", !!frame.lamps[node.dataset.lamp]);
-  }
-  for (const canvas of document.querySelectorAll("canvas[data-strip]")) {
-    const pixels = frame.strips[canvas.dataset.strip] || [];
-    sizeCanvas(canvas, () => 22);
-    const ctx = canvas.getContext("2d");
-    const n = Number(canvas.dataset.length) || pixels.length || 1;
-    const w = canvas.width / n;
-    ctx.fillStyle = "#050607";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < n; i++) {
-      const c = pixels[i] || "#000000";
-      ctx.fillStyle = c === "#000000" ? "#15181d" : c;
-      ctx.fillRect(i * w + w * 0.12, canvas.height * 0.15, Math.max(1, w * 0.76), canvas.height * 0.7);
-    }
   }
   $("lights-error").hidden = !state?.lighting.error;
   $("lights-error").textContent = state?.lighting.error || "";
@@ -177,7 +120,7 @@ function renderGames() {
     const cat = state.catalog[sport];
     if (!cat) continue;
     const isFav = (t) => (favs[sport] || []).includes(t.abbreviation.toUpperCase());
-    const title = el("div", { class: "sport-title" }, el("span", { text: sport.toUpperCase() + (sport === state.device.primary_sport ? " · primary" : "") }),
+    const title = el("div", { class: "sport-title" }, el("span", { text: sport.toUpperCase() }),
       el("span", { class: "small", text: cat.health.freshness === "fresh" ? "" : cat.health.freshness + (cat.health.last_error ? ` – ${cat.health.last_error}` : "") }));
     const block = el("div", { class: "sport-block" }, title);
     if (!cat.games.length) block.append(el("p", { class: "muted small", text: "No games in the current window." }));
@@ -301,15 +244,13 @@ function renderSettings(force = false) {
   }
   $("brightness").value = s.brightness;
   $("brightness-out").textContent = `${s.brightness}%`;
-  $("football-orientation").value = s.football_orientation;
-  $("goal-light").value = s.goal_light_seconds;
 }
 
 // ------------------------------------------------------------------ header --
 function renderHeader() {
   const { device, view } = state;
   $("device-name").textContent = device.name;
-  $("device-meta").textContent = `${device.edition} edition · v${device.version}`;
+  $("device-meta").textContent = `v${device.version}`;
   const src = $("badge-source"), fresh = $("badge-fresh");
   src.textContent = view.health.source || "no source";
   src.className = "badge " + (view.health.source === "live" ? "badge-ok" : "badge-info");
@@ -391,8 +332,6 @@ $("settings-form").addEventListener("submit", (e) => {
   act(api("PUT", "/api/settings", {
     favorite_teams,
     brightness: Number($("brightness").value),
-    football_orientation: $("football-orientation").value,
-    goal_light_seconds: Number($("goal-light").value),
   }).then((s) => { state.settings = s; document.activeElement.blur(); renderSettings(true); }), "Settings saved");
 });
 $("settings-reset").addEventListener("click", () =>
@@ -405,5 +344,4 @@ $("token-form").addEventListener("submit", (e) => {
   toast("Token saved – try again");
 });
 
-window.addEventListener("resize", () => drawLighting(lastLighting));
 connect();

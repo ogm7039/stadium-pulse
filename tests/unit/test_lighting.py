@@ -2,17 +2,19 @@ from __future__ import annotations
 
 import pytest
 
-from stadium_pulse.config import BaseballLightingConfig, FootballLightingConfig
 from stadium_pulse.core.clock import ManualClock
-from stadium_pulse.core.events import FieldGoalScored, GoalScored, RunsScored, TouchdownScored
+from stadium_pulse.core.events import GoalScored, ScoreChanged
 from stadium_pulse.core.orchestrator import GameView
-from stadium_pulse.lighting.colors import BLACK, FIELD_GREEN, WHITE, YELLOW
 from stadium_pulse.lighting.base import LightingController, LightingError, LightingFrame
-from stadium_pulse.lighting.baseball import BaseballLighting
-from stadium_pulse.lighting.football import FootballLighting
-from stadium_pulse.lighting.hockey import HockeyLighting
-from stadium_pulse.lighting.outputs import GpioLightingOutput, SimulatedLightingOutput
-from stadium_pulse.models import DataHealth, Freshness, GameRef, GameStatus, Side, Sport
+from stadium_pulse.lighting.outputs import SimulatedLightingOutput, SpiLightingOutput
+from stadium_pulse.lighting.score_light import (
+    FLASH_SECONDS,
+    HOLD_SECONDS,
+    PATTERN_SECONDS,
+    ScoreLight,
+    lamp_on,
+)
+from stadium_pulse.models import DataHealth, Freshness, GameRef, Side, Sport
 from tests.helpers import T0, make_game
 
 
@@ -26,166 +28,109 @@ def clock() -> ManualClock:
     return ManualClock(T0)
 
 
-# -- hockey -----------------------------------------------------------------
-def goal(game, side: Side = Side.AWAY, sport: Sport = Sport.NHL) -> GoalScored:  # noqa: ANN001
-    return GoalScored(game_id=game.id, sport=sport, at=T0, side=side, confirmed=True)
+def score(game, home: tuple[int, int], away: tuple[int, int]) -> ScoreChanged:  # noqa: ANN001
+    """home/away = (before, after)."""
+    return ScoreChanged(game_id=game.id, sport=game.sport, at=T0,
+                        previous_home=home[0], home_score=home[1],
+                        previous_away=away[0], away_score=away[1])
 
 
-def test_goal_lamp_lights_for_scoring_team_then_resets(clock: ManualClock) -> None:
-    lights = HockeyLighting(clock, lambda: 10)
-    game = make_game(home_score=0, away_score=1)
-    lights.on_view(view(game))
-    lights.on_event(goal(game, Side.AWAY))
-    assert lights.frame(clock.now()).lamps == {"goal_home": False, "goal_away": True}
-    clock.advance(9.9)
-    assert lights.frame(clock.now()).lamps["goal_away"]
-    clock.advance(0.2)
-    assert not any(lights.frame(clock.now()).lamps.values())
+def on(light: ScoreLight, clock: ManualClock) -> bool:
+    return light.frame(clock.now()).lamps["score"]
 
 
-def test_goal_lamp_ignores_other_games_and_sports(clock: ManualClock) -> None:
-    lights = HockeyLighting(clock, lambda: 10)
-    game = make_game()
-    lights.on_view(view(game))
-    other = make_game("other", away="NYR", home="MTL")
-    lights.on_event(goal(other))
-    nfl_like = GoalScored(game_id=game.id, sport=Sport.NFL, at=T0, side=Side.HOME, confirmed=True)
-    lights.on_event(nfl_like)
-    assert not any(lights.frame(clock.now()).lamps.values())
+def watching(clock: ManualClock, sport: Sport = Sport.NHL):  # noqa: ANN201
+    light = ScoreLight(clock)
+    game = make_game(sport=sport, home_score=0, away_score=0)
+    light.on_view(view(game))
+    return light, game
 
 
-def test_second_goal_extends_rather_than_flickers(clock: ManualClock) -> None:
-    lights = HockeyLighting(clock, lambda: 10)
-    game = make_game()
-    lights.on_view(view(game))
-    lights.on_event(goal(game))
-    clock.advance(8)
-    lights.on_event(goal(game))
-    clock.advance(8)
-    assert lights.frame(clock.now()).lamps["goal_away"]
+# -- the pattern: FLASH FLASH FLASH, HOLD ~3 s, off -----------------------------------
+
+def test_pattern_three_flashes_then_hold_then_off() -> None:
+    f = FLASH_SECONDS
+    samples = [lamp_on(f * i + f / 2) for i in range(6)]
+    assert samples == [True, False, True, False, True, False]
+    assert lamp_on(6 * f + 0.01) and lamp_on(6 * f + HOLD_SECONDS - 0.01)
+    assert not lamp_on(PATTERN_SECONDS + 0.01)
+    assert not lamp_on(-0.1)
+    assert 4 <= PATTERN_SECONDS <= 6  # a short alert, not a show
 
 
-def test_switching_game_resets_lamps(clock: ManualClock) -> None:
-    lights = HockeyLighting(clock, lambda: 10)
-    lights.on_view(view(make_game()))
-    lights.trigger("goal_home")
-    lights.on_view(view(make_game("b", away="NYR", home="MTL")))
-    assert not any(lights.frame(clock.now()).lamps.values())
+# -- what makes it go off -------------------------------------------------------------
+
+@pytest.mark.parametrize("sport", [Sport.NHL, Sport.NFL, Sport.MLB])
+def test_any_score_increase_in_any_sport(clock: ManualClock, sport: Sport) -> None:
+    light, game = watching(clock, sport)
+    assert not on(light, clock)
+    light.on_event(score(game, home=(0, 0), away=(0, 1)))
+    assert on(light, clock)
+    clock.advance(PATTERN_SECONDS + 0.1)
+    assert not on(light, clock)
+
+
+def test_either_team_scoring_counts(clock: ManualClock) -> None:
+    light, game = watching(clock)
+    light.on_event(score(game, home=(2, 3), away=(1, 1)))
+    assert on(light, clock)
+
+
+def test_score_going_down_stays_dark(clock: ManualClock) -> None:
+    # A goal called back: the screen shows the corrected score, no light.
+    light, game = watching(clock)
+    light.on_event(score(game, home=(2, 1), away=(1, 1)))
+    assert not on(light, clock)
+
+
+def test_only_the_game_on_screen(clock: ManualClock) -> None:
+    light, game = watching(clock)
+    other = make_game("other", home_score=0, away_score=0)
+    light.on_event(score(other, home=(0, 1), away=(0, 0)))
+    nfl_same_id = make_game(game.id, sport=Sport.NFL, home_score=0, away_score=0)
+    light.on_event(score(nfl_same_id, home=(0, 7), away=(0, 0)))
+    assert not on(light, clock)
+
+
+def test_sport_specific_events_alone_do_not_trigger(clock: ManualClock) -> None:
+    # The score change is what counts; a goal event always comes with one.
+    light, game = watching(clock)
+    light.on_event(GoalScored(game_id=game.id, sport=Sport.NHL, at=T0, side=Side.HOME,
+                              confirmed=True))
+    assert not on(light, clock)
+
+
+def test_another_score_restarts_the_pattern(clock: ManualClock) -> None:
+    light, game = watching(clock)
+    light.on_event(score(game, home=(0, 6), away=(0, 0)))  # touchdown
+    clock.advance(PATTERN_SECONDS - 0.5)
+    light.on_event(score(game, home=(6, 7), away=(0, 0)))  # extra point
+    clock.advance(1.0)
+    assert lamp_on(1.0) == on(light, clock)
+    clock.advance(PATTERN_SECONDS)
+    assert not on(light, clock)
+
+
+def test_switching_games_cancels_the_alert(clock: ManualClock) -> None:
+    light, game = watching(clock)
+    light.on_event(score(game, home=(0, 1), away=(0, 0)))
+    light.on_view(view(make_game("next")))
+    assert not on(light, clock)
+
+
+def test_manual_test_button(clock: ManualClock) -> None:
+    light = ScoreLight(clock)
+    assert light.effects() == ["score"]
+    light.trigger("score")
+    assert on(light, clock)
+    light.reset()
+    assert not on(light, clock)
     with pytest.raises(ValueError):
-        lights.trigger("disco")
+        light.trigger("goal_home")
 
 
-# -- football ---------------------------------------------------------------
-def nfl(status: GameStatus = GameStatus.IN_PROGRESS, **details):  # noqa: ANN003,ANN201
-    return make_game("f1", sport=Sport.NFL, status=status, home_score=0, away_score=0,
-                     scoring_plays=(), details={"kind": "nfl", **details})
+# -- controller / outputs ---------------------------------------------------------------
 
-
-def football(clock: ManualClock, orientation: str = "possession") -> FootballLighting:
-    return FootballLighting(clock, FootballLightingConfig(), 30, lambda: orientation)  # type: ignore[arg-type]
-
-
-def test_strip_shows_ball_and_first_down(clock: ManualClock) -> None:
-    lights = football(clock)
-    lights.on_view(view(nfl(possession="away", ball_yards_from_home_goal=75, down=1,
-                            yards_to_go=10)))
-    strip = lights.frame(clock.now()).strips["field"]
-    assert len(strip) == 102
-    assert strip[26] == WHITE and strip[36] == YELLOW
-    assert strip[50] == FIELD_GREEN
-    assert strip[0] != BLACK and strip[101] != BLACK  # end zones in team colours
-
-
-def test_fixed_orientation_moves_ball_the_other_way(clock: ManualClock) -> None:
-    lights = football(clock, "fixed")
-    lights.on_view(view(nfl(possession="away", ball_yards_from_home_goal=75, down=1,
-                            yards_to_go=10)))
-    strip = lights.frame(clock.now()).strips["field"]
-    assert strip[76] == WHITE and strip[66] == YELLOW
-
-
-def test_missing_spot_holds_last_known_then_clears(clock: ManualClock) -> None:
-    lights = football(clock)
-    lights.on_view(view(nfl(possession="home", ball_yards_from_home_goal=30)))
-    lights.on_view(view(nfl(possession="home")))
-    assert WHITE in lights.frame(clock.now()).strips["field"]
-    clock.advance(31)
-    assert WHITE not in lights.frame(clock.now()).strips["field"]
-
-
-def test_strip_dark_when_not_live(clock: ManualClock) -> None:
-    lights = football(clock)
-    lights.on_view(view(nfl(GameStatus.FINAL, ball_yards_from_home_goal=30)))
-    assert set(lights.frame(clock.now()).strips["field"]) == {BLACK}
-
-
-def test_touchdown_and_field_goal_celebrations(clock: ManualClock) -> None:
-    lights = football(clock)
-    game = nfl(possession="home", ball_yards_from_home_goal=30)
-    lights.on_view(view(game))
-    base = lights.frame(clock.now())
-    lights.on_event(TouchdownScored(game_id=game.id, sport=Sport.NFL, at=T0, side=Side.HOME,
-                                    confirmed=True))
-    assert lights.frame(clock.now()) != base
-    clock.advance(9)
-    assert lights.frame(clock.now()) == base
-    lights.on_event(FieldGoalScored(game_id=game.id, sport=Sport.NFL, at=T0, side=Side.AWAY,
-                                    confirmed=False))
-    assert lights.frame(clock.now()) != base
-
-
-# -- baseball ---------------------------------------------------------------
-def mlb(bases: dict | None, status: GameStatus = GameStatus.IN_PROGRESS, **details):  # noqa: ANN003,ANN201
-    return make_game("b1", sport=Sport.MLB, status=status, home_score=0, away_score=0,
-                     scoring_plays=(), details={"kind": "mlb", "bases": bases, **details})
-
-
-def baseball(clock: ManualClock) -> BaseballLighting:
-    return BaseballLighting(clock, BaseballLightingConfig(home_run_strip_leds=10), 30)
-
-
-def lamps(lights: BaseballLighting, clock: ManualClock) -> tuple[bool, bool, bool]:
-    f = lights.frame(clock.now()).lamps
-    return f["base_first"], f["base_second"], f["base_third"]
-
-
-def test_base_lamps_follow_runners(clock: ManualClock) -> None:
-    lights = baseball(clock)
-    lights.on_view(view(mlb({"first": True, "second": False, "third": True})))
-    assert lamps(lights, clock) == (True, False, True)
-    lights.on_view(view(mlb({"first": False, "second": True, "third": False})))
-    assert lamps(lights, clock) == (False, True, False)
-
-
-def test_missing_bases_hold_then_go_dark(clock: ManualClock) -> None:
-    lights = baseball(clock)
-    lights.on_view(view(mlb({"first": True, "second": False, "third": False})))
-    lights.on_view(view(mlb(None)))
-    assert lamps(lights, clock) == (True, False, False)
-    clock.advance(31)
-    assert lamps(lights, clock) == (False, False, False)
-
-
-def test_end_of_half_clears_bases_even_without_base_data(clock: ManualClock) -> None:
-    lights = baseball(clock)
-    lights.on_view(view(mlb({"first": True, "second": True, "third": True})))
-    lights.on_view(view(mlb(None, outs=3)))
-    assert lamps(lights, clock) == (False, False, False)
-
-
-def test_home_run_strip_only_for_home_runs(clock: ManualClock) -> None:
-    lights = baseball(clock)
-    game = mlb({"first": False, "second": False, "third": False})
-    lights.on_view(view(game))
-    common = dict(game_id=game.id, sport=Sport.MLB, at=T0, side=Side.HOME, confirmed=True)
-    lights.on_event(RunsScored(**common, runs=1, home_run=False))
-    assert set(lights.frame(clock.now()).strips["home_run"]) == {BLACK}
-    lights.on_event(RunsScored(**common, runs=2, home_run=True))
-    assert set(lights.frame(clock.now()).strips["home_run"]) != {BLACK}
-    assert lights.effects() == ["home_run_home", "home_run_away"]
-
-
-# -- controller / outputs ---------------------------------------------------
 class FailingOutput:
     name = "broken"
 
@@ -200,19 +145,27 @@ async def test_controller_reports_errors_and_skips_unchanged(clock: ManualClock)
     out = SimulatedLightingOutput()
     writes: list[LightingFrame] = []
     out.add_listener(writes.append)
-    controller = LightingController(HockeyLighting(clock, lambda: 5), out, clock)
+    controller = LightingController(ScoreLight(clock), out, clock)
     await controller.tick()
     await controller.tick()
     assert len(writes) == 1
-    controller.director.trigger("goal_home")
+    controller.director.trigger("score")
     await controller.tick()
-    assert writes[-1].lamps["goal_home"]
+    assert writes[-1].lamps["score"]
 
-    broken = LightingController(HockeyLighting(clock, lambda: 5), FailingOutput(), clock)
+    broken = LightingController(ScoreLight(clock), FailingOutput(), clock)
     await broken.tick()  # must not raise
     assert broken.last_error == "controller unplugged"
 
 
+async def test_all_off(clock: ManualClock) -> None:
+    out = SimulatedLightingOutput()
+    controller = LightingController(ScoreLight(clock), out, clock)
+    controller.director.trigger("score")
+    await controller.all_off()
+    assert out.latest.lamps == {"score": False}
+
+
 def test_unimplemented_hardware_says_so() -> None:
     with pytest.raises(LightingError, match="not implemented"):
-        GpioLightingOutput()
+        SpiLightingOutput()

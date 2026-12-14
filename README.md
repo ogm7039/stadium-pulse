@@ -1,17 +1,13 @@
 # Stadium Pulse
 
-Software for a family of Raspberry Pi sports scoreboards: a 720×720 square LCD showing a
-clean, broadcast-style score bug, plus sport-specific lights. The screen never flashes;
-the lights do the celebrating.
+Software for a Raspberry Pi sports scoreboard: a 720×720 square LCD showing a clean,
+broadcast-style score bug for hockey (NHL), football (NFL) and baseball (MLB), plus
+**one red light** that goes FLASH FLASH FLASH, then stays on for about 3 seconds,
+whenever the score goes up. The screen never flashes; the light does the celebrating.
 
-| Edition | Lights |
-|---------|--------|
-| **Hockey** (NHL) | two goal lamps, one per team |
-| **Football** (NFL) | LED strip showing ball position: end zone + 100 field LEDs + end zone |
-| **Baseball** (MLB) | one lamp per base + a home-run strip |
-
-All three run the same code. A YAML file picks the edition. Everything runs on an
-ordinary computer with **simulated games, a virtual screen and virtual lights**, with no
+Every box is the same. The football screen shows the field (ball, direction, line to
+gain); the baseball screen shows the runners on base, the count and outs.
+Everything runs on an ordinary computer with **simulated games, a virtual screen and virtual lights**, with no
 hardware and no internet needed.
 
 ## Quick start
@@ -19,7 +15,7 @@ hardware and no internet needed.
 ```bash
 python3.11 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m stadium_pulse --config config/hockey.example.yaml
+.venv/bin/python -m stadium_pulse --config config/example.yaml
 # open http://localhost:8080
 ```
 
@@ -29,38 +25,38 @@ In the web UI you can:
 - **Simulation**: *Next step* walks the scripted game forward (goals, penalties,
   intermissions, delayed data, missing fields…). *Autoplay* steps every live game
   on a timer. *Simulate outage* makes a provider fail so you can see stale-data handling.
-- **Lights**: watch the virtual lamps and strips, or fire test effects.
-- **Settings**: favorite teams, brightness, football strip direction, effect lengths.
-
-Try `config/football.example.yaml` and `config/baseball.example.yaml` too.
+- **Score light**: watch the virtual light, or test it.
+- **Settings**: favorite teams, brightness.
 
 Other commands:
 
 ```bash
 .venv/bin/pytest                                         # full test suite (no network/hardware)
 .venv/bin/python -m stadium_pulse --config X.yaml --check  # validate a config
-.venv/bin/python scripts/preview_frames.py mlb --sheet     # render frames to PNGs in var/preview/
+.venv/bin/python scripts/preview_frames.py nfl --sheet     # render frames to PNGs in var/preview/
 ```
 
 ## How it chooses a game
 
-With **Auto** on, it shows:
+With **Auto** on, it shows the first of these that exists:
 
-1. a live game with a favorite team (sports in config order),
-2. any live game, primary sport first,
-3. a favorite's game that ended recently (`selection.final_hold_minutes`),
-4. the favorite's next game (start time and day),
-5. the next game of any team.
+1. a favorite team's live game: hockey, then football, then baseball;
+2. any live game: hockey, then football, then baseball;
+3. a favorite's game that ended recently (`selection.final_hold_minutes`, default 3 h), latest first;
+4. the next favorite game, whichever sport's comes first (start time and day);
+5. the next game of any team;
+6. a "no games" screen.
 
-It stays on the current game while that game is still in the top tier. Picking a game
-by hand switches to manual. The choice is saved in `state_dir/selection.json` and
-survives restarts. Listing extra sports in `sports:` lets the device fall back to them
-in the off-season. The lights only react to the edition's own sport.
+The sport order is fixed; `sports:` only says which sports are on. It stays on the
+current game while that game is still in the same step, but an earlier step always
+takes over (a favorite going live interrupts a generic game). Picking a game by hand
+switches to manual. The choice is saved in `state_dir/selection.json` and survives
+restarts. The light reacts to whichever game is on screen.
 
 ## Configuration
 
-`config/*.example.yaml` documents every option. Validation is strict: unknown keys,
-bad values and a missing primary sport all stop startup with a clear message.
+`config/example.yaml` documents every option. Validation is strict: unknown keys and
+bad values stop startup with a clear message.
 Secrets and machine-specific values come from the environment (see `.env.example`):
 
 | Variable | Purpose |
@@ -91,7 +87,7 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
 | `core/` | Game selection, polling, retry/backoff, freshness, event detection, event bus, persistence. No sport parsing, no hardware. |
 | `sports/` | Per-sport event rules and football field math. |
 | `display/` | `board.py` decides what to show, `render.py` draws it at 720×720 (Pillow, bundled Barlow font), `logos.py` caches ESPN team logos. `DisplaySink` implementations: browser simulator, HDMI (pygame). |
-| `lighting/` | Per-edition directors (sport behavior) and `LightingOutput` backends (hardware). |
+| `lighting/` | The score-light director (`score_light.py`) and `LightingOutput` backends (simulator; SPI placeholder). |
 | `services/` | Composition root (`runtime.py`), settings, simulation, WebSocket fan-out. |
 | `api/`, `web/` | FastAPI routes, security middleware, vanilla JS UI. |
 
@@ -101,12 +97,10 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
   celebrates goals that already happened.
 - After a data outage longer than `stale_after_seconds`, the tracker **re-syncs**
   instead of celebrating goals it missed.
-- The lights celebrate as soon as a polled score goes up, like a stadium horn. A score
-  that goes back down (a goal called back) just updates quietly. For MLB, scoring plays
-  also confirm runs and flag home runs, and a late confirmation never celebrates twice.
+- The light fires as soon as a polled score goes up, like a stadium horn, for either
+  team. A score that goes back down (a goal called back) just updates quietly.
   Implausible jumps (e.g. +5 goals) only update the score.
-- Fields that go missing are ignored, not treated as a change. Lights hold the last
-  known value for `hold_unknown_seconds`, then go dark.
+- Fields that go missing are ignored, not treated as a change.
 
 ## API
 
@@ -116,8 +110,8 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
 | GET | `/api/status` | everything the UI shows |
 | GET | `/api/display/frame` | current frame (base64 PNG, simulator only) |
 | PUT | `/api/selection` | `{"mode":"auto"}` or `{"mode":"manual","sport":"nhl","game_id":"…"}` |
-| GET/PUT | `/api/settings` | favorites, brightness, orientation, durations |
-| POST | `/api/lighting/effect`, `/api/lighting/reset`, `/api/display/message` | test effects |
+| GET/PUT | `/api/settings` | favorite teams, brightness |
+| POST | `/api/lighting/effect`, `/api/lighting/reset`, `/api/display/message` | test the light (`{"effect":"score"}`), show a message |
 | POST | `/api/sim/advance`, `/reset`, `/outage`, `/autoplay` | simulation control |
 | WS | `/ws` | pushes state JSON, lighting frames, events and binary PNG screen frames |
 
@@ -128,7 +122,7 @@ Write requests must be `application/json` (blocks cross-site form posts). They a
 
 ```bash
 git clone <repo> && cd stadium-pulse
-sudo scripts/install_pi.sh hockey      # or football / baseball
+sudo scripts/install_pi.sh
 ```
 
 The script installs to `/opt/stadium-pulse`, creates a `stadium` service user and a venv,
@@ -147,6 +141,7 @@ and shuts down gracefully. Logs: `journalctl -u stadium-pulse -f`. Health:
 - ✅ **Live MLB** (`provider: live` for `mlb`) from the MLB Stats API, tested against saved real responses.
 - ✅ **Live NHL** (`provider: live` for `nhl`) from the NHL web API, score only. Verified against recorded live games (power plays, empty net, intermissions).
 - ✅ **Live NFL** (`provider: live` for `nfl`) from ESPN's site API, score only. Verified against a recorded live game (drives, kickoffs, halftime). See [docs/data-providers.md](docs/data-providers.md).
-- ⏳ **Lighting drivers** (GPIO, serial): explicit placeholders that fail clearly.
+- ⏳ **Real LED** (`lighting.backend: spi`): a placeholder that fails clearly.
   See [docs/hardware.md](docs/hardware.md).
-- Football coordinates and strip mapping: [docs/football-field.md](docs/football-field.md).
+- ⏳ **Real screen**: the panel is driven by a Qualia ESP32-S3, not HDMI; that link isn't written yet.
+- Football coordinates and the on-screen field: [docs/football-field.md](docs/football-field.md).

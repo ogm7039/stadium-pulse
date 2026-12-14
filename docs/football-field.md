@@ -1,6 +1,8 @@
-# Football field coordinates
+# Football field on the screen
 
-Implemented in [`stadium_pulse/sports/football/field.py`](../stadium_pulse/sports/football/field.py).
+The coordinates live in [`stadium_pulse/sports/football/field.py`](../stadium_pulse/sports/football/field.py),
+the field bar data in [`display/board.py`](../stadium_pulse/display/board.py) (`FieldBar`), and the
+drawing in [`display/render.py`](../stadium_pulse/display/render.py) (`_field`).
 
 ## 1. Stored coordinate: yards from the home goal line
 
@@ -15,40 +17,27 @@ Implemented in [`stadium_pulse/sports/football/field.py`](../stadium_pulse/sport
 Providers usually report a spot like "KC 35", meaning the 35-yard line in KC's half.
 `yards_from_home_goal(territory, yard_line)` converts that: in the home half the value is
 `yard_line`, and in the away half it is `100 - yard_line`. `spot_label()` goes back the other
-way for the "BALL ON BUF 34" text on the screen.
+way for the "BUF 34" label above the ball.
 
-## 2. Display axis: yards from the left end of the strip
+## 2. The field bar
 
-The LED strip draws left to right (the screen shows no field diagram). Two orientations
-(`lighting.football.orientation`, also changeable in the web UI):
+The bottom of the football panel shows a field, drawn like a broadcast that never flips
+sides: the **home end zone is always on the left** (in the home team's colour, with its
+abbreviation), the away end zone on the right. So the screen's left-to-right axis is the
+same `y` as above.
 
-| orientation  | left end zone belongs to | display x                                      | offense moves |
-|--------------|--------------------------|------------------------------------------------|---------------|
-| `possession` | team with the ball       | distance from the offense's own goal line      | always →      |
-| `fixed`      | home team (all game)     | `x = y`                                        | home →, away ← |
+On the field:
 
-`possession` mode needs to know who has the ball. If possession is unknown, the ball is
-not drawn rather than guessed. `fixed` mode works like a TV broadcast that never flips
-sides. It does not switch ends each quarter the way the teams really do; that could be
-added later because the quarter is known.
+- yard lines every 10 yards, with a thicker line at midfield;
+- the **ball** (brown) at the spot, with its label ("BUF 34") above it;
+- a white **arrow** next to the ball showing which way the offense is going
+  (`attack_direction`: home → right, away → left);
+- the yellow **line to gain** at `y ± yards_to_go` in the offense's direction
+  (`first_down_line`). It is hidden on goal-to-go downs (the goal line is the target)
+  and when it would fall off the field.
 
-## 3. LED strip layout
+## 3. Missing data
 
-```
-index:  0 … E-1 │ E … E+F-1   │ E+F … 2E+F-1
-        left EZ │ field LEDs  │ right EZ
-```
-
-The default is `E = endzone_leds = 1` and `F = field_leds = 100`, which gives 102 LEDs.
-A display-axis yard maps to `E + min(F-1, floor(x * F / 100))`, so each LED covers one yard
-by default. A goal-line spot (x = 100) stays on the last field LED. End zones are drawn in
-the colors of the teams that defend them.
-
-The line to gain (first-down marker, yellow) is drawn at `x ± yards_to_go` in the
-offense's direction. It is hidden on goal-to-go downs or when it would fall off the field.
-
-## 4. Missing data
-
-If the ball spot is missing, the strip keeps showing the last known spot for
-`lighting.hold_unknown_seconds` (default 30 s), then shows the field without a ball.
-It never guesses a position.
+`None` means unknown, and nothing is guessed: with no spot the ball isn't drawn; with no
+possession there is no arrow and no line to gain. The empty field (end zones and yard
+lines) is still drawn.

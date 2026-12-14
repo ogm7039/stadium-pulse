@@ -26,11 +26,11 @@ from tests.conftest import CONFIG_DIR
 JSON = {"Content-Type": "application/json"}
 
 
-def make_runtime(tmp_path: Path, edition: str = "hockey", token: str | None = None) -> Runtime:
+def make_runtime(tmp_path: Path, token: str | None = None) -> Runtime:
     env = {"STADIUM_PULSE_STATE_DIR": str(tmp_path / "state")}
     if token:
         env["STADIUM_PULSE_ADMIN_TOKEN"] = token
-    config = load_config(CONFIG_DIR / f"{edition}.example.yaml", env=env)
+    config = load_config(CONFIG_DIR / "example.yaml", env=env)
     return Runtime(config, clock=ManualClock())
 
 
@@ -63,12 +63,11 @@ def test_index_and_static_assets(client: TestClient) -> None:
 def test_health_and_status(client: TestClient, runtime: Runtime) -> None:
     cycle(client, runtime)
     health = client.get("/api/health").json()
-    assert health["edition"] == "hockey"
     assert health["data_freshness"] == "fresh"
     status = client.get("/api/status").json()
     assert set(status["catalog"]) == {"nhl", "nfl", "mlb"}
     assert status["view"]["ref"]["sport"] == "nhl"
-    assert status["lighting"]["effects"] == ["goal_away", "goal_home"]
+    assert status["lighting"]["effects"] == ["score"]
 
 
 def test_manual_selection_persists_across_restart(tmp_path: Path) -> None:
@@ -115,7 +114,7 @@ def test_simulation_drives_events_and_lights(client: TestClient, runtime: Runtim
     # Newest first: the goal is published right after the score change.
     assert [e["type"] for e in status["events"]][:2] == ["goal_scored", "score_changed"]
     client.portal.call(runtime.lighting.tick)
-    assert client.get("/api/status").json()["lighting"]["frame"]["lamps"]["goal_away"] is True
+    assert client.get("/api/status").json()["lighting"]["frame"]["lamps"]["score"] is True
 
     frame = client.get("/api/display/frame").json()
     assert (frame["width"], frame["height"], frame["format"]) == (720, 720, "png")
@@ -156,7 +155,7 @@ def test_old_settings_file_with_retired_keys_still_loads(tmp_path: Path) -> None
 
 
 def test_effects_and_messages(client: TestClient) -> None:
-    assert client.post("/api/lighting/effect", json={"effect": "goal_home"}).status_code == 200
+    assert client.post("/api/lighting/effect", json={"effect": "score"}).status_code == 200
     assert client.post("/api/lighting/effect", json={"effect": "laser"}).status_code == 422
     assert client.post("/api/lighting/reset", json={}).status_code == 200
     assert client.post("/api/display/message", json={"text": "HELLO"}).status_code == 200
@@ -173,7 +172,7 @@ def test_admin_token_required_when_configured(tmp_path: Path) -> None:
     runtime = make_runtime(tmp_path, token="letmein")
     with TestClient(create_app(runtime, run_background=False)) as client:
         assert client.get("/api/status").json()["auth_required"] is True
-        body = {"effect": "goal_home"}
+        body = {"effect": "score"}
         assert client.post("/api/lighting/effect", json=body).status_code == 401
         bad = client.post("/api/lighting/effect", json=body, headers={"X-Admin-Token": "nope"})
         assert bad.status_code == 401
@@ -197,20 +196,9 @@ def test_websocket_rejects_foreign_origin(client: TestClient) -> None:
         ws.receive_json()
 
 
-@pytest.mark.parametrize("edition", ["football", "baseball"])
-def test_other_editions_boot(tmp_path: Path, edition: str) -> None:
-    runtime = make_runtime(tmp_path, edition)
-    with TestClient(create_app(runtime, run_background=False)) as client:
-        cycle(client, runtime)
-        status = client.get("/api/status").json()
-        assert status["device"]["edition"] == edition
-        assert status["view"]["ref"]["sport"] == status["device"]["primary_sport"]
-
-
 def test_live_providers_are_the_real_ones(tmp_path: Path) -> None:
     path = tmp_path / "live.yaml"
-    path.write_text(yaml.safe_dump({"device": {"edition": "hockey"},
-                                    "sports": [{"sport": s, "provider": "live"}
+    path.write_text(yaml.safe_dump({"sports": [{"sport": s, "provider": "live"}
                                                for s in ("nhl", "mlb", "nfl")]}))
     providers = build_providers(load_config(path, env={}), ManualClock())
     assert isinstance(providers[Sport.MLB], MlbStatsProvider)

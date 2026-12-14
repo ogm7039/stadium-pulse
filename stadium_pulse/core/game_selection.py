@@ -60,32 +60,43 @@ def choose_auto(
     final_hold: timedelta,
     current: GameRef | None = None,
 ) -> Choice | None:
-    """Pick a game by priority tier; stay on ``current`` if it is in the best tier.
+    """Pick the game to show, by the owner's priority list.
 
-    1. a live game with a favorite team (sports in priority order)
-    2. any live game (primary sport first)
-    3. a favorite's game that finished within ``final_hold``
-    4. the next upcoming favorite game
-    5. the next upcoming game of any team
+    1. a favorite team's live game: hockey, then football, then baseball
+       (``sport_order``), each sport its own step
+    2. any live game, again sport by sport
+    3. a favorite's game that finished within ``final_hold`` (latest first)
+    4. the favorite team game that starts soonest, any sport
+    5. the game that starts soonest, any team (ties go by ``sport_order``)
+
+    A game in an earlier step always takes over. Within one step the screen
+    stays on ``current`` while it still qualifies, so two live games of the
+    same sport do not swap back and forth.
     """
-    ordered = [g for sport in sport_order for g in catalog.get(sport, ())]
-    fav = [g for g in ordered if _is_favorite(g, favorites)]
+    by_sport = {sport: list(catalog.get(sport, ())) for sport in sport_order}
+    ordered = [g for sport in sport_order for g in by_sport[sport]]
 
-    tiers: list[tuple[Reason, list[Game]]] = [
-        (Reason.FAVORITE_LIVE, [g for g in fav if g.status.is_live]),
-        (Reason.LIVE, [g for g in ordered if g.status.is_live]),
+    steps: list[tuple[Reason, list[Game]]] = []
+    for sport in sport_order:
+        steps.append((Reason.FAVORITE_LIVE, [g for g in by_sport[sport]
+                                             if g.status.is_live and _is_favorite(g, favorites)]))
+    for sport in sport_order:
+        steps.append((Reason.LIVE, [g for g in by_sport[sport] if g.status.is_live]))
+    fav = [g for g in ordered if _is_favorite(g, favorites)]
+    steps += [
         (
             Reason.FAVORITE_RECENT_FINAL,
             # The provider gives no end time, so approximate it from the start.
-            [g for g in fav if g.status is GameStatus.FINAL
-             and now - g.scheduled_start <= final_hold + timedelta(hours=3)],
+            sorted((g for g in fav if g.status is GameStatus.FINAL
+                    and now - g.scheduled_start <= final_hold + timedelta(hours=3)),
+                   key=lambda g: g.scheduled_start, reverse=True),
         ),
         (Reason.FAVORITE_UPCOMING, sorted((g for g in fav if g.status.is_upcoming),
                                           key=lambda g: g.scheduled_start)),
         (Reason.UPCOMING, sorted((g for g in ordered if g.status.is_upcoming),
                                  key=lambda g: g.scheduled_start)),
     ]
-    for reason, games in tiers:
+    for reason, games in steps:
         if not games:
             continue
         refs = [_ref(g) for g in games]

@@ -5,6 +5,10 @@ screen showing the score, and **one red goal light** that goes off when a goal i
 scored. The whole board runs off **one micro-USB power cable**. The light is
 **soldered**.
 
+> **Every box is the same now.** Each one shows hockey, football and baseball (favorite
+> teams first), and the red light flashes whenever the score goes up in any of them. So
+> this guide builds all four boards; "goal light" below just means that one red light.
+
 Work through the parts in order. Each one ends with a **✅ Done when** check. If it
 doesn't pass, stop there and ask Claude (see [Stuck?](#stuck) at the bottom).
 
@@ -16,7 +20,7 @@ doesn't pass, stop there and ask Claude (see [Stuck?](#stuck) at the bottom).
 | 4 | Install Stadium Pulse on the Pi | 30 min | ✅ |
 | 5 | Solder and test the goal light | 45 min | ✅ |
 | 6 | Connect the screen to the Pi | | ⏳ software not written yet |
-| 7 | Real games, real goal light | | ⏳ software not written yet |
+| 7 | Real games, real score light | | ⏳ software not written yet |
 
 Parts 6 and 7 need code that doesn't exist yet: a program for the screen's Qualia
 board, and the piece that lets Stadium Pulse drive the light. Claude will write those
@@ -339,7 +343,7 @@ Terminal window or tab with ⌘-T. A new tab always starts on the Mac.
    `owen@pulse-hockey:~ $` and run:
 
    ```bash
-   sudo ~/stadium-pulse/scripts/install_pi.sh hockey
+   sudo ~/stadium-pulse/scripts/install_pi.sh
    ```
 
    If it asks for a password, it's the Pi's password again.
@@ -358,14 +362,14 @@ Terminal window or tab with ⌘-T. A new tab always starts on the Mac.
    reaching you over WiFi. It uses practice (mock) games for now. From now on Stadium
    Pulse **starts by itself** whenever the Pi powers up.
 
-4. **Optional: switch to real NHL games.** On the Pi, run:
+4. **Optional: switch to real games.** On the Pi, run:
 
    ```bash
    sudo nano /opt/stadium-pulse/config/device.yaml
    ```
 
-   Under `sports:`, change the NHL line from `provider: mock` to `provider: live`. Change
-   `favorite_teams: [BOS]` to your team if you like. To save in nano: press Ctrl-O, then
+   Under `sports:`, change `provider: mock` to `provider: live` for each sport (NHL, NFL
+   and MLB). Change the `favorite_teams:` lines to your teams if you like. To save in nano: press Ctrl-O, then
    Enter, then Ctrl-X. Then restart the app:
 
    ```bash
@@ -515,15 +519,15 @@ instead with the **micro-USB to USB-C cable**. The cable goes into the Pi's **US
 (the middle one, *not* the corner **PWR** one, which already has the power in it). The
 Qualia then gets its power and its pictures from the Pi. No soldering.
 
-## Part 7 – Real games, real goal light ⏳
+## Part 7 – Real games, real score light ⏳
 
-*Not ready yet.* Claude will add the LED output to Stadium Pulse (`lighting.backend`),
+*Not ready yet.* Claude will add the LED output to Stadium Pulse (`lighting.backend: spi`),
 using what Part 5 taught us about your LED. After that, the board runs by itself after
-every power-up: real NHL scores on the screen, and the goal light fires when a goal is
-scored.
+every power-up: real scores on the screen, and the light goes FLASH FLASH FLASH, then
+stays on for about 3 seconds whenever the score goes up.
 
-Later stages, not covered here: putting it in the frame, a diffuser over the LED, and
-the football and baseball boards.
+Every box is the same, so the other three boards are built exactly like this one.
+Later stages, not covered here: putting it in the frame and a diffuser over the LED.
 
 ---
 

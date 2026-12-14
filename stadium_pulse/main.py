@@ -1,4 +1,4 @@
-"""Entry point: ``python -m stadium_pulse --config config/hockey.example.yaml``."""
+"""Entry point: ``python -m stadium_pulse --config config/example.yaml``."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.check:
-        print(f"config OK: {config.device.name} ({config.device.edition}), "
+        print(f"config OK: {config.device.name}, "
               f"sports={[s.value for s in config.sport_order]}")
         return 0
 

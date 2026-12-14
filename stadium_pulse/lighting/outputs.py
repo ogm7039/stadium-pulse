@@ -10,7 +10,7 @@ FrameListener = Callable[[LightingFrame], None]
 
 
 class SimulatedLightingOutput:
-    """Keeps the latest frame so the web UI can draw virtual lamps/strips."""
+    """Keeps the latest frame so the web UI can draw the virtual light."""
 
     name = "simulator"
 
@@ -31,39 +31,17 @@ class SimulatedLightingOutput:
         self._listeners.clear()
 
 
-class GpioLightingOutput:
-    """NOT IMPLEMENTED. Lamps on Pi GPIO pins via relays/MOSFETs.
+class SpiLightingOutput:
+    """NOT IMPLEMENTED. The red LED (PL9823/WS2812) on the Pi's SPI data pin.
 
-    Plan: map lamp channel names to BCM pins in config and drive them with
-    ``gpiozero.OutputDevice`` (works on Pi 5 via lgpio). The HUB75 matrix
-    bonnet occupies most GPIO pins; check the free pins for the bonnet in use.
-    Addressable strips (WS2812) on the same Pi are likely to conflict with
-    the matrix driver's timing hardware -- prefer the serial/ESP32 output.
+    Plan: the same bit encoding as ``scripts/led_test.py`` (spidev at 6.25 MHz,
+    one SPI byte per LED bit), red when the score lamp is on, off otherwise.
     """
 
-    name = "gpio"
+    name = "spi"
 
     def __init__(self) -> None:
-        raise LightingError("GPIO lighting output is not implemented yet; use lighting.backend: simulator")
-
-    async def write(self, frame: LightingFrame) -> None:  # pragma: no cover
-        raise NotImplementedError
-
-    async def close(self) -> None:  # pragma: no cover
-        raise NotImplementedError
-
-
-class SerialLightingOutput:
-    """NOT IMPLEMENTED. Sends frames to a microcontroller (e.g. ESP32) over USB serial.
-
-    Plan: newline-delimited JSON (``LightingFrame.to_json()``) at 115200 baud,
-    only sent on change; the ESP32 drives the WS2812 strips and lamp relays.
-    """
-
-    name = "serial"
-
-    def __init__(self) -> None:
-        raise LightingError("serial lighting output is not implemented yet; use lighting.backend: simulator")
+        raise LightingError("the SPI LED output is not implemented yet; use lighting.backend: simulator")
 
     async def write(self, frame: LightingFrame) -> None:  # pragma: no cover
         raise NotImplementedError

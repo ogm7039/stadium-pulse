@@ -8,11 +8,9 @@
 
 | Part | Notes |
 |------|-------|
-| **Raspberry Pi Zero 2 W** | Cheapest Pi with Wi-Fi; has a mini-HDMI port. A Pi 3B+/4/5 also works. |
-| **720×720 square LCD** (model to be recorded here once it arrives) | The display. The 320×960 bar originally planned was out of stock. |
-| **Mini-HDMI to (mini-)HDMI cable** | Match the controller board's connector. |
-| **5 V supply** for the Pi, the screen and the lamps/strips | Size it for the LED strips at full white. |
-| **ESP32 dev board** (football/baseball strips) | Optional; see Lighting below. |
+| **Raspberry Pi Zero W V1.1** (what was bought) | ARMv6, single core: needs 32-bit Raspberry Pi OS Lite. A Zero 2 W would be faster. |
+| **720×720 square LCD**, Adafruit #5795, with a Qualia ESP32-S3 (#5800) | RGB-666 TTL panel, not HDMI. Proposed: the Pi renders, the Qualia shows the frames (firmware not written). |
+| **5 V micro-USB supply**, 2.5 A | Powers the Pi; the LED runs off the Pi's 5 V pin. |
 
 The display moved from a 64×32 HUB75 LED matrix to an LCD in Oct 2026 (it fits the
 owner's frame); the 960×320 bar planned first was out of stock, so the screen is a
@@ -54,28 +52,21 @@ Things to check on hardware:
 
 [`stadium_pulse/lighting/base.py`](../stadium_pulse/lighting/base.py)
 
-The sport behavior (a *director*) produces a `LightingFrame`: named on/off lamps plus
-RGB strips. An output only has to display that frame.
+Every box is the same: **one red light** (a PL9823 addressable LED, data on GPIO10 /
+pin 19, power from pins 2 and 6; wiring in [build-hockey.md](build-hockey.md)).
+The director, [`lighting/score_light.py`](../stadium_pulse/lighting/score_light.py),
+turns it on whenever the score of the game on screen goes up, in any sport and for
+either team: three short flashes (0.3 s on, 0.3 s off), then on for 3 s, then off.
+A score that goes down (a goal called back) leaves it dark. It produces a
+`LightingFrame` with one lamp, `score`; an output only has to show it.
 
-| Edition | Channels |
-|---------|----------|
-| Hockey | `goal_away`, `goal_home` (lamps) |
-| Football | `field` strip (end zone + 100 + end zone LEDs) |
-| Baseball | `base_first`, `base_second`, `base_third` (lamps), `home_run` strip |
-
-Planned outputs:
-
-- **`gpio`**: lamps on GPIO pins through a relay or MOSFET board
-  (`gpiozero.OutputDevice`). Hockey goal lamps and baseball base lamps fit here. With the
-  HDMI screen, every GPIO pin is free.
-- **`serial`**: an ESP32 over USB serial receiving `LightingFrame.to_json()` lines and
-  driving the WS2812 strips (and optionally the lamps). This was the plan because the
-  HUB75 matrix driver clashed with WS2812 timing. With the HDMI screen that clash is gone,
-  so driving the strips straight from the Pi (SPI or PWM, e.g. `rpi_ws281x`) is worth
-  reconsidering. It is cheaper but untested.
+| `lighting.backend` | Output |
+|---|---|
+| `simulator` | the virtual light in the web UI. Implemented. |
+| `spi` | the real LED over SPI (`/dev/spidev0.0`). **Placeholder**: it fails at startup with "not implemented". [`scripts/led_test.py`](../scripts/led_test.py) shows the byte encoding it will use. |
 
 ## Things that must be validated on the Pi
 
 - systemd start-up on boot, restart after a crash, and clean shutdown (display cleared, lights off).
-- CPU usage of the output loop on a Zero 2 W. It checks 10 times a second but only redraws on change; measure it.
-- GPIO behavior (macOS development tells us nothing about it).
+- Render time on the Pi Zero W (estimated 1–2 s per frame, 42 ms on the dev Mac). Rendering runs in a thread and the light has its own 50 ms loop, so a slow redraw shouldn't delay the flashes; measure it.
+- SPI LED timing (macOS development tells us nothing about it).

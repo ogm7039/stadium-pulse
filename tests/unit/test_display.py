@@ -188,15 +188,24 @@ def test_football_goal_to_go() -> None:
     assert p.down == "1ST & GOAL" and p.spot == "TOR 4"
 
 
-def test_football_screen_has_no_field_diagram() -> None:
-    # The LED strip shows the field; the screen's football panel has no turf.
+def test_football_field_bar() -> None:
+    # Away ball on the home 35, 2nd & 7: away attacks toward the home end zone (left).
+    p = nfl(possession="away", down=2, yards_to_go=7, ball_yards_from_home_goal=35)
+    assert p.field is not None
+    assert (p.field.ball, p.field.first_down, p.field.attack) == (35, 28, -1)
+    assert p.field.left_label != p.field.right_label  # home on the left, away on the right
+    unknown = nfl(possession=None, ball_yards_from_home_goal=None).field
+    assert unknown is not None and unknown.ball is None and unknown.attack is None
+
+
+def test_football_screen_draws_the_field() -> None:
     game = make_game(sport=Sport.NFL, details={"kind": "nfl", "quarter": 3, "clock": "7:12",
                                                "possession": "away", "down": 2, "yards_to_go": 7,
                                                "ball_yards_from_home_goal": 35})
     image = render_board(board(game))
     panel = image.crop((0, HEIGHT // 2, WIDTH, HEIGHT)).convert("RGB")  # bottom half
     greens = [px for px in panel.getdata() if px[1] > 60 and px[1] > px[0] * 1.5 and px[1] > px[2] * 1.5]
-    assert not greens
+    assert len(greens) > 5000  # the turf
 
 
 def test_football_unknowns_and_halftime() -> None:

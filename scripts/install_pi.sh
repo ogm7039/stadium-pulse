@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 # Install / update Stadium Pulse on Raspberry Pi OS (Lite, Bookworm or newer).
 #
-#   sudo scripts/install_pi.sh hockey        # or football / baseball
+#   sudo scripts/install_pi.sh
 #
 # Run from a checkout of the repository. Re-running updates the install.
 # NOTE: written for Raspberry Pi OS but not yet validated on real hardware.
 set -euo pipefail
 
-EDITION="${1:-}"
-if [[ ! "$EDITION" =~ ^(hockey|football|baseball)$ ]]; then
-  echo "usage: sudo $0 hockey|football|baseball" >&2
+if [[ $# -gt 0 ]]; then
+  echo "usage: sudo $0   (every box is the same; there is no edition any more)" >&2
   exit 1
 fi
 if [[ $EUID -ne 0 ]]; then
@@ -41,8 +40,8 @@ rsync -a --delete --exclude .git --exclude .venv --exclude var --exclude '__pyca
 echo "==> device config"
 mkdir -p "$DEST/config"
 if [[ ! -f "$DEST/config/device.yaml" ]]; then
-  cp "$SRC/config/$EDITION.example.yaml" "$DEST/config/device.yaml"
-  echo "    created $DEST/config/device.yaml from the $EDITION example - edit it to taste"
+  cp "$SRC/config/example.yaml" "$DEST/config/device.yaml"
+  echo "    created $DEST/config/device.yaml from the example - edit it to taste"
 fi
 
 echo "==> virtualenv"

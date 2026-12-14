@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -19,20 +18,9 @@ ENV_STATE_DIR = "STADIUM_PULSE_STATE_DIR"
 ENV_LOG_LEVEL = "STADIUM_PULSE_LOG_LEVEL"
 
 
-class Edition(StrEnum):
-    """Which physical scoreboard this device is (decides its lighting hardware)."""
-
-    HOCKEY = "hockey"
-    FOOTBALL = "football"
-    BASEBALL = "baseball"
-
-    @property
-    def sport(self) -> Sport:
-        return {
-            Edition.HOCKEY: Sport.NHL,
-            Edition.FOOTBALL: Sport.NFL,
-            Edition.BASEBALL: Sport.MLB,
-        }[self]
+# Every box is the same: hockey first, then football, then baseball, in every
+# step of the game choice (see core/game_selection.py).
+SPORT_PRIORITY = (Sport.NHL, Sport.NFL, Sport.MLB)
 
 
 class _Strict(BaseModel):
@@ -41,7 +29,6 @@ class _Strict(BaseModel):
 
 class DeviceConfig(_Strict):
     name: str = Field(default="Stadium Pulse", min_length=1, max_length=60)
-    edition: Edition
     # IANA zone name for start times; None = system local time.
     timezone: str | None = None
 
@@ -83,32 +70,10 @@ class DisplayConfig(_Strict):
     fps: int = Field(default=10, ge=1, le=30)
 
 
-class HockeyLightingConfig(_Strict):
-    goal_light_seconds: float = Field(default=12.0, gt=0, le=120)
-
-
-class FootballLightingConfig(_Strict):
-    field_leds: int = Field(default=100, ge=10, le=300)
-    endzone_leds: int = Field(default=1, ge=0, le=20)
-    # "possession": offense always attacks left -> right.
-    # "fixed": home team defends the left end zone all game.
-    orientation: Literal["possession", "fixed"] = "possession"
-    show_first_down_marker: bool = True
-    celebration_seconds: float = Field(default=8.0, gt=0, le=60)
-
-
-class BaseballLightingConfig(_Strict):
-    home_run_strip_leds: int = Field(default=30, ge=0, le=300)
-    celebration_seconds: float = Field(default=8.0, gt=0, le=60)
-
-
 class LightingConfig(_Strict):
-    backend: Literal["simulator", "gpio", "serial"] = "simulator"
-    # How long to keep showing the last known value when a field goes missing.
-    hold_unknown_seconds: float = Field(default=30.0, ge=0, le=600)
-    hockey: HockeyLightingConfig = Field(default_factory=HockeyLightingConfig)
-    football: FootballLightingConfig = Field(default_factory=FootballLightingConfig)
-    baseball: BaseballLightingConfig = Field(default_factory=BaseballLightingConfig)
+    # The one red score light. "simulator": drawn in the web UI. "spi": the LED on
+    # the Pi's SPI data pin (GPIO10, pin 19) -- not written yet.
+    backend: Literal["simulator", "spi"] = "simulator"
 
 
 class PollingConfig(_Strict):
@@ -129,7 +94,7 @@ class PollingConfig(_Strict):
 
 class SelectionConfig(_Strict):
     # Keep a favorite's final score up for this long when nothing is live.
-    final_hold_minutes: float = Field(default=90.0, ge=0, le=1440)
+    final_hold_minutes: float = Field(default=180.0, ge=0, le=1440)
 
 
 class SimulationConfig(_Strict):
@@ -143,7 +108,7 @@ class WebConfig(_Strict):
 
 
 class AppConfig(_Strict):
-    device: DeviceConfig
+    device: DeviceConfig = Field(default_factory=DeviceConfig)
     sports: list[SportConfig] = Field(min_length=1)
     display: DisplayConfig = Field(default_factory=DisplayConfig)
     lighting: LightingConfig = Field(default_factory=LightingConfig)
@@ -161,22 +126,13 @@ class AppConfig(_Strict):
         sports = [s.sport for s in self.sports]
         if len(set(sports)) != len(sports):
             raise ValueError("each sport may appear only once in 'sports'")
-        if self.device.edition.sport not in sports:
-            raise ValueError(
-                f"edition {self.device.edition} requires sport "
-                f"{self.device.edition.sport} in 'sports'"
-            )
         return self
 
     @property
-    def primary_sport(self) -> Sport:
-        return self.device.edition.sport
-
-    @property
     def sport_order(self) -> list[Sport]:
-        """Primary sport first, then fallback sports in configured order."""
-        rest = [s.sport for s in self.sports if s.sport != self.primary_sport]
-        return [self.primary_sport, *rest]
+        """The enabled sports, hockey first, then football, then baseball."""
+        enabled = {s.sport for s in self.sports}
+        return [sport for sport in SPORT_PRIORITY if sport in enabled]
 
     def sport_config(self, sport: Sport) -> SportConfig | None:
         return next((s for s in self.sports if s.sport == sport), None)

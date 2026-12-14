@@ -40,7 +40,7 @@
     </section>
 
     <section class="card card-lights">
-      <h2>Lights <span id="lights-edition" class="muted small"></span></h2>
+      <h2>Score light</h2>
       <div id="lights" class="lights"></div>
       <div id="effects" class="button-row"></div>
       <p id="lights-error" class="error" hidden></p>
@@ -86,15 +86,6 @@
         <label>Brightness <output id="brightness-out"></output>
           <input id="brightness" name="brightness" type="range" min="5" max="100">
         </label>
-        <label>Football strip direction
-          <select id="football-orientation" name="football_orientation">
-            <option value="possession">Offense always attacks left → right</option>
-            <option value="fixed">Fixed: home team defends left end zone</option>
-          </select>
-        </label>
-        <div class="row wrap">
-          <label>Goal light (s) <input id="goal-light" type="number" min="1" max="120" step="1"></label>
-        </div>
         <div class="button-row">
           <button type="submit">Save settings</button>
           <button id="settings-reset" type="button" class="secondary">Restore defaults</button>

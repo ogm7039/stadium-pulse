@@ -6,13 +6,13 @@ import asyncio
 import contextlib
 import logging
 import time
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from datetime import timedelta, tzinfo
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from stadium_pulse import __version__
-from stadium_pulse.config import AppConfig, Edition
+from stadium_pulse.config import AppConfig
 from stadium_pulse.core.clock import Clock, SystemClock
 from stadium_pulse.core.event_bus import EventBus
 from stadium_pulse.core.events import Event
@@ -23,15 +23,9 @@ from stadium_pulse.display.base import DisplayController, DisplaySink
 from stadium_pulse.display.browser_simulator import SimulatorSink
 from stadium_pulse.display.logos import LogoStore
 from stadium_pulse.display.board import RenderSettings
-from stadium_pulse.lighting.base import LightingController, LightingDirector, LightingFrame, LightingOutput
-from stadium_pulse.lighting.baseball import BaseballLighting
-from stadium_pulse.lighting.football import FootballLighting
-from stadium_pulse.lighting.hockey import HockeyLighting
-from stadium_pulse.lighting.outputs import (
-    GpioLightingOutput,
-    SerialLightingOutput,
-    SimulatedLightingOutput,
-)
+from stadium_pulse.lighting.base import LightingController, LightingFrame, LightingOutput
+from stadium_pulse.lighting.outputs import SimulatedLightingOutput, SpiLightingOutput
+from stadium_pulse.lighting.score_light import ScoreLight
 from stadium_pulse.models import Sport
 from stadium_pulse.providers.base import GameProvider
 from stadium_pulse.providers.mlb import MlbStatsProvider
@@ -44,6 +38,8 @@ from stadium_pulse.services.simulation import SimulationService
 from stadium_pulse.sports.registry import default_rules
 
 log = logging.getLogger(__name__)
+
+LIGHTING_TICK_SECONDS = 0.05
 
 
 LIVE_PROVIDERS = {
@@ -73,10 +69,9 @@ def build_display_sink(config: AppConfig) -> DisplaySink:
 
 
 def build_lighting_output(config: AppConfig) -> LightingOutput:
-    backend = config.lighting.backend
-    if backend == "simulator":
+    if config.lighting.backend == "simulator":
         return SimulatedLightingOutput()
-    return GpioLightingOutput() if backend == "gpio" else SerialLightingOutput()
+    return SpiLightingOutput()
 
 
 class Runtime:
@@ -120,7 +115,7 @@ class Runtime:
             logos=logos.get if logos else None,
             logos_version=(lambda: logos.version) if logos else (lambda: None),
         )
-        self.lighting = LightingController(self._build_director(), build_lighting_output(config),
+        self.lighting = LightingController(ScoreLight(self.clock), build_lighting_output(config),
                                            self.clock)
         self.simulation = SimulationService(
             self.providers,
@@ -139,12 +134,13 @@ class Runtime:
 
     # -- lifecycle --------------------------------------------------------
     async def start(self) -> None:
-        log.info("starting %s v%s (%s edition, display=%s, lighting=%s)",
-                 self.config.device.name, __version__, self.config.device.edition,
+        log.info("starting %s v%s (display=%s, lighting=%s)",
+                 self.config.device.name, __version__,
                  self.display_sink.name, self.lighting.output.name)
         self._tasks = [
             asyncio.create_task(self.games.run(), name="game-service"),
-            asyncio.create_task(self._output_loop(), name="output-loop"),
+            asyncio.create_task(self._display_loop(), name="display-loop"),
+            asyncio.create_task(self._lighting_loop(), name="lighting-loop"),
         ]
         if self.simulation.enabled:
             self._tasks.append(asyncio.create_task(self.simulation.run_autoplay(), name="autoplay"))
@@ -196,8 +192,6 @@ class Runtime:
         return {
             "device": {
                 "name": self.config.device.name,
-                "edition": self.config.device.edition,
-                "primary_sport": self.config.primary_sport,
                 "sports": self.config.sport_order,
                 "version": __version__,
             },
@@ -213,8 +207,6 @@ class Runtime:
                 for sport, games in catalog.items()
             },
             "lighting": {
-                "edition": self.config.device.edition,
-                "active_sport": self.config.primary_sport,
                 "channels": [c.__dict__ for c in self.lighting.director.channels],
                 "effects": self.lighting.director.effects(),
                 "frame": self.lighting.latest.to_json(),
@@ -228,15 +220,6 @@ class Runtime:
         }
 
     # -- internals --------------------------------------------------------
-    def _build_director(self) -> LightingDirector:
-        edition, lighting = self.config.device.edition, self.config.lighting
-        if edition is Edition.HOCKEY:
-            return HockeyLighting(self.clock, lambda: self.settings.current.goal_light_seconds)
-        if edition is Edition.FOOTBALL:
-            return FootballLighting(self.clock, lighting.football, lighting.hold_unknown_seconds,
-                                    lambda: self.settings.current.football_orientation)
-        return BaseballLighting(self.clock, lighting.baseball, lighting.hold_unknown_seconds)
-
     def _render_settings(self) -> RenderSettings:
         tz = self.tz or self.clock.now().astimezone().tzinfo
         assert tz is not None
@@ -265,14 +248,21 @@ class Runtime:
                 log.exception("logo download error")
             await asyncio.sleep(5)
 
-    async def _output_loop(self) -> None:
-        period = 1 / self.config.display.fps
+    async def _display_loop(self) -> None:
+        await self._every(1 / self.config.display.fps, self.display.tick, "display")
+
+    async def _lighting_loop(self) -> None:
+        # Its own loop, fast enough for the flashes, so a slow screen redraw (a
+        # second or more on a Pi Zero W) never holds up the light.
+        await self._every(LIGHTING_TICK_SECONDS, self.lighting.tick, "lighting")
+
+    @staticmethod
+    async def _every(period: float, tick: Callable[[], Awaitable[None]], what: str) -> None:
         while True:
             try:
-                await self.display.tick()
-                await self.lighting.tick()
+                await tick()
             except asyncio.CancelledError:
                 raise
             except Exception:
-                log.exception("output loop error")
+                log.exception("%s loop error", what)
             await asyncio.sleep(period)

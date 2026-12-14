@@ -1,11 +1,11 @@
 """Lighting abstraction.
 
-Two layers keep sport behaviour separate from hardware:
+Two layers keep game behaviour separate from hardware:
 
-* a **director** (one per edition) turns game views and events into a
-  ``LightingFrame`` -- which lamps are on, what colour each strip LED is;
-* an **output** (simulator, GPIO, ESP32-over-serial, ...) only knows how to
-  display a frame on specific hardware.
+* a **director** turns game views and events into a ``LightingFrame``: which
+  lamps are on (today one: the red score light, see ``score_light.py``);
+* an **output** (the web simulator, the LED on the Pi) only knows how to show a
+  frame on specific hardware.
 """
 
 from __future__ import annotations
@@ -13,17 +13,14 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
-from typing import Generic, Literal, Protocol, TypeVar
+from datetime import datetime
+from typing import Literal, Protocol
 
 from stadium_pulse.core.clock import Clock
 from stadium_pulse.core.events import Event
 from stadium_pulse.core.orchestrator import GameView
-from stadium_pulse.lighting.colors import RGB
 
 log = logging.getLogger(__name__)
-
-T = TypeVar("T")
 
 
 class LightingError(Exception):
@@ -33,21 +30,16 @@ class LightingError(Exception):
 @dataclass(frozen=True)
 class ChannelSpec:
     name: str
-    kind: Literal["lamp", "strip"]
+    kind: Literal["lamp"]
     label: str
-    length: int = 1
 
 
 @dataclass(frozen=True)
 class LightingFrame:
     lamps: Mapping[str, bool] = field(default_factory=dict)
-    strips: Mapping[str, tuple[RGB, ...]] = field(default_factory=dict)
 
     def to_json(self) -> dict[str, object]:
-        return {
-            "lamps": dict(self.lamps),
-            "strips": {name: ["#%02x%02x%02x" % c for c in px] for name, px in self.strips.items()},
-        }
+        return {"lamps": dict(self.lamps)}
 
 
 class LightingOutput(Protocol):
@@ -82,27 +74,6 @@ class LightingDirector(Protocol):
     def frame(self, now: datetime) -> LightingFrame: ...
 
 
-class Held(Generic[T]):
-    """Keeps the last known value for a while when a field goes missing."""
-
-    def __init__(self, hold: timedelta) -> None:
-        self._hold = hold
-        self._value: T | None = None
-        self._at: datetime | None = None
-
-    def update(self, value: T | None, now: datetime) -> None:
-        if value is not None:
-            self._value, self._at = value, now
-
-    def get(self, now: datetime) -> T | None:
-        if self._at is None or now - self._at > self._hold:
-            return None
-        return self._value
-
-    def clear(self) -> None:
-        self._value = self._at = None
-
-
 class LightingController:
     """Ticks a director and pushes changed frames to the output."""
 
@@ -132,11 +103,7 @@ class LightingController:
 
     async def all_off(self) -> None:
         self.director.reset()
-        off = LightingFrame(
-            lamps={c.name: False for c in self.director.channels if c.kind == "lamp"},
-            strips={c.name: ((0, 0, 0),) * c.length
-                    for c in self.director.channels if c.kind == "strip"},
-        )
+        off = LightingFrame(lamps={c.name: False for c in self.director.channels})
         try:
             await self.output.write(off)
         except LightingError as exc:

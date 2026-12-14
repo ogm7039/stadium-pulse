@@ -1,7 +1,8 @@
 """Draw a ``Board`` onto a 720x720 image. No decisions here, only geometry.
 
 Layout (square screen): the two team rows fill the top half, full width; the
-sport panel (count/outs, clock, down...) is centred in the bottom half.
+sport panel (diamond and count, clock and shots, down and the field...) is
+centred in the bottom half.
 
 Everything is laid out in screen pixels and drawn at ``SUPERSAMPLE`` times
 the size, then scaled down: Pillow does not anti-alias shapes, and this keeps
@@ -17,6 +18,7 @@ from PIL import Image, ImageDraw
 from stadium_pulse.display.board import (
     BaseballPanel,
     Board,
+    FieldBar,
     FootballPanel,
     HockeyPanel,
     Panel,
@@ -25,14 +27,18 @@ from stadium_pulse.display.board import (
 )
 from stadium_pulse.display.theme import (
     AMBER,
+    BALL,
     BLACK,
     DIM,
     GRAY,
     HEIGHT,
     LIGHT,
     RGB,
+    TURF,
+    TURF_LINE,
     WHITE,
     WIDTH,
+    YELLOW,
     font,
     text_on,
 )
@@ -163,9 +169,8 @@ def _football(canvas: _Canvas, p: FootballPanel, rows: Sequence[TeamRow]) -> Non
     if p.note:
         canvas.text((PANEL_CX, PANEL_CY), p.note, 80, WHITE, "bold")
         return
-    # The LED strip shows the field; the screen keeps to clock, ball and down.
-    _label_value(canvas, PANEL_TOP + 92, p.quarter, p.clock or "?")
-    y = PANEL_TOP + 212
+    _label_value(canvas, PANEL_TOP + 58, p.quarter, p.clock or "?")
+    y = PANEL_TOP + 152
     if p.possession is not None:
         row = rows[0] if p.possession is Side.AWAY else rows[1]
         label = row.team.abbreviation
@@ -179,8 +184,47 @@ def _football(canvas: _Canvas, p: FootballPanel, rows: Sequence[TeamRow]) -> Non
             _pill(canvas, PANEL_CX, y, label, row.fill, football=True)
     elif p.down:
         canvas.text((PANEL_CX, y), p.down, 56, WHITE)
-    if p.spot:
-        canvas.text((PANEL_CX, PANEL_TOP + 298), f"BALL ON {p.spot}", 40, GRAY)
+    if p.field is not None:
+        _field(canvas, p.field, p.spot)
+    elif p.spot:
+        canvas.text((PANEL_CX, PANEL_TOP + 270), f"BALL ON {p.spot}", 40, GRAY)
+
+
+# The field: 640 px wide, end zones 1/12 of it each (10 of 120 yards).
+FIELD_X0, FIELD_X1 = 40, WIDTH - 40
+FIELD_TOP, FIELD_BOTTOM = PANEL_TOP + 238, PANEL_TOP + 302
+ZONE_W = (FIELD_X1 - FIELD_X0) / 12
+
+
+def _yard_x(yards: float) -> float:
+    return FIELD_X0 + ZONE_W + (FIELD_X1 - FIELD_X0 - 2 * ZONE_W) * yards / 100
+
+
+def _field(canvas: _Canvas, f: FieldBar, spot: str | None) -> None:
+    top, bottom = FIELD_TOP, FIELD_BOTTOM
+    mid = (top + bottom) / 2
+    canvas.rect(FIELD_X0, top, FIELD_X1, bottom, TURF)
+    for x0, fill, label in ((FIELD_X0, f.left_zone, f.left_label),
+                            (FIELD_X1 - ZONE_W, f.right_zone, f.right_label)):
+        canvas.rect(x0, top, x0 + ZONE_W, bottom, fill)
+        canvas.text((x0 + ZONE_W / 2, mid), label, 22, text_on(fill), "bold")
+    for yard in range(10, 100, 10):
+        half = 1.5 if yard == 50 else 0.75
+        canvas.rect(_yard_x(yard) - half, top, _yard_x(yard) + half, bottom, TURF_LINE)
+    if f.first_down is not None:
+        x = _yard_x(f.first_down)
+        canvas.rect(x - 2.5, top - 6, x + 2.5, bottom + 6, YELLOW)
+    if f.ball is None:
+        return
+    x = _yard_x(f.ball)
+    canvas.ellipse((x - 17, mid - 10, x + 17, mid + 10), fill=BALL, outline=WHITE, width=2)
+    if f.attack is not None:  # which way the offense is going
+        tip = x + f.attack * 38
+        back = x + f.attack * 24
+        canvas.polygon([(back, mid - 9), (back, mid + 9), (tip, mid)], fill=WHITE)
+    if spot:
+        label_x = min(max(x, FIELD_X0 + 50), FIELD_X1 - 50)
+        canvas.text((label_x, top - 26), spot, 30, LIGHT)
 
 
 def _label_value(canvas: _Canvas, y: int, label: str, value: str) -> None:

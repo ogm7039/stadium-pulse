@@ -2,11 +2,14 @@
 
 The screen is a calm scoreboard: it never flashes or celebrates (the LEDs do
 that). A frame is rendered only when what it would show changes, which keeps
-a Pi Zero idle between score updates.
+a Pi Zero idle between score updates. Rendering runs in a worker thread: it can
+take a second or more on a Pi Zero W, and the event loop (polling, the score
+light) must keep going meanwhile.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Callable, Hashable
 from datetime import datetime, timedelta
@@ -103,7 +106,7 @@ class DisplayController:
         if key == self._last_key:
             return
         try:
-            await self._sink.show(render())
+            await self._sink.show(await asyncio.to_thread(render))
             self._last_key = key
             self.last_error = None
         except DisplayError as exc:

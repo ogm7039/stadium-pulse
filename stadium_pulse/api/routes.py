@@ -73,7 +73,6 @@ def build_router(runtime: Runtime) -> APIRouter:
         return {
             "status": "ok" if healthy else "degraded",
             "version": __version__,
-            "edition": runtime.config.device.edition,
             "uptime_seconds": round(time.monotonic() - runtime.started_monotonic),
             "tasks": tasks,
             "data_freshness": view.health.freshness,

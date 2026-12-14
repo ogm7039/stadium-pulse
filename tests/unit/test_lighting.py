@@ -39,8 +39,17 @@ def on(light: ScoreLight, clock: ManualClock) -> bool:
     return light.frame(clock.now()).lamps["score"]
 
 
-def watching(clock: ManualClock, sport: Sport = Sport.NHL):  # noqa: ANN201
-    light = ScoreLight(clock)
+# make_game's default teams are BOS @ TOR; BOS is a favorite in every sport here.
+FAVS = {Sport.NHL: ["BOS"], Sport.NFL: ["BOS"], Sport.MLB: ["BOS"]}
+
+
+def light_for(clock: ManualClock, favorites: dict | None = None) -> ScoreLight:
+    return ScoreLight(clock, favorites=lambda: FAVS if favorites is None else favorites)
+
+
+def watching(clock: ManualClock, sport: Sport = Sport.NHL,
+             favorites: dict | None = None):  # noqa: ANN201
+    light = light_for(clock, favorites)
     game = make_game(sport=sport, home_score=0, away_score=0)
     light.on_view(view(game))
     return light, game
@@ -73,6 +82,17 @@ def test_any_score_increase_in_any_sport(clock: ManualClock, sport: Sport) -> No
 def test_either_team_scoring_counts(clock: ManualClock) -> None:
     light, game = watching(clock)
     light.on_event(score(game, home=(2, 3), away=(1, 1)))
+    assert on(light, clock)
+
+
+def test_only_games_with_a_favorite_team() -> None:
+    clock = ManualClock(T0)
+    favorites: dict = {Sport.NHL: ["NYR"], Sport.NFL: ["BOS"]}  # BOS only in football
+    light, game = watching(clock, Sport.NHL, favorites=favorites)
+    light.on_event(score(game, home=(0, 1), away=(0, 0)))
+    assert not on(light, clock)  # BOS @ TOR hockey: nobody's favorite, shown quietly
+    favorites[Sport.NHL] = ["tor"]  # a settings change applies straight away
+    light.on_event(score(game, home=(1, 2), away=(0, 0)))
     assert on(light, clock)
 
 
@@ -119,7 +139,7 @@ def test_switching_games_cancels_the_alert(clock: ManualClock) -> None:
 
 
 def test_manual_test_button(clock: ManualClock) -> None:
-    light = ScoreLight(clock)
+    light = light_for(clock)
     assert light.effects() == ["score"]
     light.trigger("score")
     assert on(light, clock)
@@ -145,7 +165,7 @@ async def test_controller_reports_errors_and_skips_unchanged(clock: ManualClock)
     out = SimulatedLightingOutput()
     writes: list[LightingFrame] = []
     out.add_listener(writes.append)
-    controller = LightingController(ScoreLight(clock), out, clock)
+    controller = LightingController(light_for(clock), out, clock)
     await controller.tick()
     await controller.tick()
     assert len(writes) == 1
@@ -153,14 +173,14 @@ async def test_controller_reports_errors_and_skips_unchanged(clock: ManualClock)
     await controller.tick()
     assert writes[-1].lamps["score"]
 
-    broken = LightingController(ScoreLight(clock), FailingOutput(), clock)
+    broken = LightingController(light_for(clock), FailingOutput(), clock)
     await broken.tick()  # must not raise
     assert broken.last_error == "controller unplugged"
 
 
 async def test_all_off(clock: ManualClock) -> None:
     out = SimulatedLightingOutput()
-    controller = LightingController(ScoreLight(clock), out, clock)
+    controller = LightingController(light_for(clock), out, clock)
     controller.director.trigger("score")
     await controller.all_off()
     assert out.latest.lamps == {"score": False}

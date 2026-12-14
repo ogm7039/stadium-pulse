@@ -55,8 +55,8 @@ Things to check on hardware:
 Every box is the same: **one red light** (a PL9823 addressable LED, data on GPIO10 /
 pin 19, power from pins 2 and 6; wiring in [build-hockey.md](build-hockey.md)).
 The director, [`lighting/score_light.py`](../stadium_pulse/lighting/score_light.py),
-turns it on whenever the score of the game on screen goes up, in any sport and for
-either team: three short flashes (0.3 s on, 0.3 s off), then on for 3 s, then off.
+turns it on whenever the score of the game on screen goes up, if one of the favorite
+teams is playing in it (any sport, either team scoring): three short flashes (0.3 s on, 0.3 s off), then on for 3 s, then off.
 A score that goes down (a goal called back) leaves it dark. It produces a
 `LightingFrame` with one lamp, `score`; an output only has to show it.
 

@@ -3,7 +3,7 @@
 Software for a Raspberry Pi sports scoreboard: a 720×720 square LCD showing a clean,
 broadcast-style score bug for hockey (NHL), football (NFL) and baseball (MLB), plus
 **one red light** that goes FLASH FLASH FLASH, then stays on for about 3 seconds,
-whenever the score goes up. The screen never flashes; the light does the celebrating.
+whenever the score goes up in a game with one of your favorite teams. The screen never flashes; the light does the celebrating.
 
 Every box is the same. The football screen shows the field (ball, direction, line to
 gain); the baseball screen shows the runners on base, the count and outs.
@@ -40,18 +40,18 @@ Other commands:
 
 With **Auto** on, it shows the first of these that exists:
 
-1. a favorite team's live game: hockey, then football, then baseball;
+1. a favorite team's live game: football first (it's only once a week), then hockey, then baseball;
 2. any live game: hockey, then football, then baseball;
 3. a favorite's game that ended recently (`selection.final_hold_minutes`, default 3 h), latest first;
 4. the next favorite game, whichever sport's comes first (start time and day);
 5. the next game of any team;
 6. a "no games" screen.
 
-The sport order is fixed; `sports:` only says which sports are on. It stays on the
+These orders are fixed; `sports:` only says which sports are on. It stays on the
 current game while that game is still in the same step, but an earlier step always
 takes over (a favorite going live interrupts a generic game). Picking a game by hand
 switches to manual. The choice is saved in `state_dir/selection.json` and survives
-restarts. The light reacts to whichever game is on screen.
+restarts. The light reacts only to the game on screen, and only if a favorite team plays in it.
 
 ## Configuration
 
@@ -98,7 +98,7 @@ core/orchestrator.GameService ──► core/state_monitor.GameTracker ──►
 - After a data outage longer than `stale_after_seconds`, the tracker **re-syncs**
   instead of celebrating goals it missed.
 - The light fires as soon as a polled score goes up, like a stadium horn, for either
-  team. A score that goes back down (a goal called back) just updates quietly.
+  team, in a game with a favorite team. Other games are shown quietly. A score that goes back down (a goal called back) just updates quietly.
   Implausible jumps (e.g. +5 goals) only update the score.
 - Fields that go missing are ignored, not treated as a change.
 

@@ -115,8 +115,9 @@ class Runtime:
             logos=logos.get if logos else None,
             logos_version=(lambda: logos.version) if logos else (lambda: None),
         )
-        self.lighting = LightingController(ScoreLight(self.clock), build_lighting_output(config),
-                                           self.clock)
+        self.lighting = LightingController(
+            ScoreLight(self.clock, favorites=lambda: self.settings.current.favorite_teams),
+            build_lighting_output(config), self.clock)
         self.simulation = SimulationService(
             self.providers,
             on_change=lambda: self.games.wake(refresh_catalog=True),

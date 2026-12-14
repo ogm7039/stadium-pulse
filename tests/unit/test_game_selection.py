@@ -41,19 +41,25 @@ def shown(*games, current: GameRef | None = None) -> tuple[str, Reason] | None: 
 
 # -- the owner's order, step by step ---------------------------------------------
 
-def test_favorite_hockey_live_beats_favorite_football_live() -> None:
-    assert shown(g("nfl", LIVE, Sport.NFL, fav=True), g("nhl", LIVE, fav=True)) \
+def test_favorite_football_live_comes_first() -> None:
+    # The NFL team plays once a week, so its game beats the other favorites.
+    assert shown(g("nhl", LIVE, fav=True), g("mlb", LIVE, Sport.MLB, fav=True),
+                 g("nfl", LIVE, Sport.NFL, fav=True)) == ("nfl", Reason.FAVORITE_LIVE)
+
+
+def test_favorite_hockey_live_beats_favorite_baseball_live() -> None:
+    assert shown(g("mlb", LIVE, Sport.MLB, fav=True), g("nhl", LIVE, fav=True)) \
         == ("nhl", Reason.FAVORITE_LIVE)
-
-
-def test_favorite_football_live_beats_favorite_baseball_live() -> None:
-    assert shown(g("mlb", LIVE, Sport.MLB, fav=True), g("nfl", LIVE, Sport.NFL, fav=True)) \
-        == ("nfl", Reason.FAVORITE_LIVE)
 
 
 def test_favorite_baseball_live_beats_any_hockey_live() -> None:
     assert shown(g("nhl", LIVE), g("mlb", LIVE, Sport.MLB, fav=True)) \
         == ("mlb", Reason.FAVORITE_LIVE)
+
+
+def test_favorite_football_live_beats_any_hockey_live() -> None:
+    assert shown(g("nhl", LIVE), g("nfl", LIVE, Sport.NFL, fav=True)) \
+        == ("nfl", Reason.FAVORITE_LIVE)
 
 
 def test_any_live_goes_hockey_then_football_then_baseball() -> None:
@@ -110,10 +116,10 @@ def test_sticky_within_one_step() -> None:
 
 
 def test_an_earlier_step_takes_over_from_the_current_game() -> None:
-    # Watching a favorite's football game when the favorite hockey team starts playing.
-    current = GameRef(sport=Sport.NFL, game_id="nfl")
-    assert shown(g("nfl", LIVE, Sport.NFL, fav=True), g("nhl", LIVE, fav=True),
-                 current=current) == ("nhl", Reason.FAVORITE_LIVE)
+    # Watching the favorite hockey team when the favorite football team kicks off.
+    current = GameRef(sport=Sport.NHL, game_id="nhl")
+    assert shown(g("nhl", LIVE, fav=True), g("nfl", LIVE, Sport.NFL, fav=True),
+                 current=current) == ("nfl", Reason.FAVORITE_LIVE)
 
 
 def test_nothing_to_show() -> None:

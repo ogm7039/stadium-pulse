@@ -6,7 +6,7 @@ scored. The whole board runs off **one micro-USB power cable**. The light is
 **soldered**.
 
 > **Every box is the same now.** Each one shows hockey, football and baseball (favorite
-> teams first), and the red light flashes whenever the score goes up in any of them. So
+> teams first), and the red light flashes whenever the score goes up in a game with a favorite team. So
 > this guide builds all four boards; "goal light" below just means that one red light.
 
 Work through the parts in order. Each one ends with a **✅ Done when** check. If it
@@ -524,7 +524,7 @@ Qualia then gets its power and its pictures from the Pi. No soldering.
 *Not ready yet.* Claude will add the LED output to Stadium Pulse (`lighting.backend: spi`),
 using what Part 5 taught us about your LED. After that, the board runs by itself after
 every power-up: real scores on the screen, and the light goes FLASH FLASH FLASH, then
-stays on for about 3 seconds whenever the score goes up.
+stays on for about 3 seconds whenever the score goes up in a favorite team's game.
 
 Every box is the same, so the other three boards are built exactly like this one.
 Later stages, not covered here: putting it in the frame and a diffuser over the LED.

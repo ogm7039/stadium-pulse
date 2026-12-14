@@ -43,11 +43,17 @@ class Choice(BaseModel):
     reason: Reason
 
 
+# Favorite live games go football first: the NFL team plays once a week, so its
+# game beats a favorite hockey or baseball game (owner, 2026-12-14). Generic live
+# games keep the config's order (hockey, football, baseball).
+FAVORITE_LIVE_ORDER = (Sport.NFL, Sport.NHL, Sport.MLB)
+
+
 def _ref(game: Game) -> GameRef:
     return GameRef(sport=game.sport, game_id=game.id)
 
 
-def _is_favorite(game: Game, favorites: Mapping[Sport, Sequence[str]]) -> bool:
+def is_favorite(game: Game, favorites: Mapping[Sport, Sequence[str]]) -> bool:
     teams = {t.upper() for t in favorites.get(game.sport, ())}
     return game.home.abbreviation.upper() in teams or game.away.abbreviation.upper() in teams
 
@@ -62,9 +68,9 @@ def choose_auto(
 ) -> Choice | None:
     """Pick the game to show, by the owner's priority list.
 
-    1. a favorite team's live game: hockey, then football, then baseball
-       (``sport_order``), each sport its own step
-    2. any live game, again sport by sport
+    1. a favorite team's live game: football, then hockey, then baseball
+       (``FAVORITE_LIVE_ORDER``), each sport its own step
+    2. any live game, sport by sport in ``sport_order`` (hockey, football, baseball)
     3. a favorite's game that finished within ``final_hold`` (latest first)
     4. the favorite team game that starts soonest, any sport
     5. the game that starts soonest, any team (ties go by ``sport_order``)
@@ -77,12 +83,12 @@ def choose_auto(
     ordered = [g for sport in sport_order for g in by_sport[sport]]
 
     steps: list[tuple[Reason, list[Game]]] = []
-    for sport in sport_order:
+    for sport in [s for s in FAVORITE_LIVE_ORDER if s in by_sport]:
         steps.append((Reason.FAVORITE_LIVE, [g for g in by_sport[sport]
-                                             if g.status.is_live and _is_favorite(g, favorites)]))
+                                             if g.status.is_live and is_favorite(g, favorites)]))
     for sport in sport_order:
         steps.append((Reason.LIVE, [g for g in by_sport[sport] if g.status.is_live]))
-    fav = [g for g in ordered if _is_favorite(g, favorites)]
+    fav = [g for g in ordered if is_favorite(g, favorites)]
     steps += [
         (
             Reason.FAVORITE_RECENT_FINAL,

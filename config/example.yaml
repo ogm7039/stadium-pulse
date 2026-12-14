@@ -5,8 +5,8 @@ device:
   timezone: America/New_York
 
 # Which sports to follow and each one's favorite teams. The order here doesn't
-# matter: the screen always prefers hockey, then football, then baseball:
-#   favorite NHL live > favorite NFL live > favorite MLB live
+# matter; the screen always prefers:
+#   favorite NFL live > favorite NHL live > favorite MLB live
 #   > any NHL live > any NFL live > any MLB live
 #   > a favorite's final score (for final_hold_minutes)
 #   > the favorite game that starts soonest > the game that starts soonest
@@ -26,7 +26,7 @@ display:
   logos: true          # team logos from ESPN, cached under state_dir/logos
 
 # The red light flashes three times, then stays on for ~3 s, whenever the score
-# of the game on screen goes up.
+# of the game on screen goes up, if one of the favorite teams is playing in it.
 lighting:
   backend: simulator   # spi: the LED on the Pi (not written yet)
 

@@ -1,21 +1,27 @@
-"""The red score light: a short alert whenever the score on screen goes up.
+"""The red score light: a short alert when the score of a favorite's game goes up.
 
 Every box has one light, and it reacts to any sport the same way: a goal, a
-touchdown, a field goal, an extra point, a run. The pattern is a small alert,
-not a show: three quick flashes, then about three seconds on, then off.
+touchdown, a field goal, an extra point, a run, by either team. The pattern is a
+small alert, not a show: three quick flashes, then about three seconds on, then off.
 
-A score that goes *down* (a goal called back) stays dark: the screen quietly
-shows the corrected score. Only the game on screen counts.
+Only the game on screen counts, and only if one of the favorite teams is playing
+in it (owner, 2026-12-14): other games are shown quietly. A score that goes *down*
+(a goal called back) stays dark: the screen quietly shows the corrected score.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 
 from stadium_pulse.core.clock import Clock
 from stadium_pulse.core.events import Event, ScoreChanged
+from stadium_pulse.core.game_selection import is_favorite
 from stadium_pulse.core.orchestrator import GameView
 from stadium_pulse.lighting.base import ChannelSpec, LightingFrame
+from stadium_pulse.models import Sport
+
+FavoritesFn = Callable[[], Mapping[Sport, Sequence[str]]]
 
 LAMP = "score"
 EFFECT = "score"
@@ -52,8 +58,9 @@ def is_score_increase(event: ScoreChanged) -> bool:
 class ScoreLight:
     channels = [ChannelSpec(LAMP, "lamp", "Score light")]
 
-    def __init__(self, clock: Clock) -> None:
+    def __init__(self, clock: Clock, favorites: FavoritesFn) -> None:
         self._clock = clock
+        self._favorites = favorites  # read on every score, so settings changes apply at once
         self._view: GameView | None = None
         self._started: datetime | None = None
 
@@ -67,6 +74,8 @@ class ScoreLight:
         if not isinstance(event, ScoreChanged) or view is None or view.ref is None:
             return
         if (event.sport, event.game_id) != (view.ref.sport, view.ref.game_id):
+            return
+        if view.game is None or not is_favorite(view.game, self._favorites()):
             return
         if is_score_increase(event):
             self._start()
